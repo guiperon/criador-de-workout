@@ -16,11 +16,34 @@ O app roda direto no GitHub Pages, sem build: só HTML, CSS e módulos JavaScrip
 | `js/arquivos.js` | Zip, leitura de Excel/CSV e importação de tabelas |
 | `js/plano.js` | Plano de 10 km |
 | `js/forma.js` | Desenho do treino e prévia |
+| `js/nuvem.js` | Conta e sincronização com o Supabase |
+| `js/config.js` | Endereço e chave pública do projeto Supabase |
 | `js/util.js` | Utilidades |
+| `supabase/schema.sql` | Tabela e regras de acesso do banco |
 
 Os dados salvos continuam na chave `passada.v1`. Qualquer mudança no formato precisa de um passo em `migrar()` (`js/dados.js`), que roda toda vez que o app abre e ao restaurar um backup.
 
-## Testar localmente
+## Conta e sincronização (Supabase)
+
+Sem configuração, o app guarda tudo só no aparelho, como sempre. Com um projeto Supabase,
+cada pessoa entra com o e-mail (código de 6 dígitos ou link) e os treinos ficam na nuvem,
+disponíveis em qualquer aparelho. O aparelho continua com uma cópia local, então o app abre
+sem internet e envia as mudanças quando a conexão volta. Se dois aparelhos mudarem os dados
+ao mesmo tempo, o app pergunta qual versão manter.
+
+Para ligar:
+
+1. Crie um projeto em [supabase.com](https://supabase.com).
+2. No **SQL Editor**, rode o conteúdo de `supabase/schema.sql`.
+3. Em **Authentication → URL Configuration**, coloque o endereço do app em **Site URL**
+   (`https://guiperon.github.io/criador-de-workout/`).
+4. Em **Authentication → Email Templates**, nos modelos **Magic Link** e **Confirm signup**,
+   acrescente o código ao texto, por exemplo: `<p>Seu código: {{ .Token }}</p>`.
+   No iPhone, quem usa o app pela Tela de Início precisa digitar o código, porque o link abre no Safari.
+5. Em **Project Settings → API**, copie a **Project URL** e a chave **anon public** para `js/config.js`.
+   Nunca use a chave `service_role` no app.
+
+
 
 Por usar módulos, a página não abre com duplo clique (`file://`). Sirva a pasta:
 
@@ -29,7 +52,7 @@ python3 -m http.server
 # abra http://localhost:8000
 ```
 
-Testes do codificador `.workout` (Node 22 ou mais novo):
+Testes do codificador `.workout` e da sincronização (Node 22 ou mais novo):
 
 ```sh
 npm test

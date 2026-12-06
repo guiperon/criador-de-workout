@@ -4,6 +4,8 @@ import{alvoTag,alvoTxt,analisar,lerTreino}from"./leitura.js";
 import{codificar}from"./workout.js";
 import{zipar,lerXlsx,lerCsv,tabela,incluir}from"./arquivos.js";
 import{plano10}from"./plano.js";
+import*as nuvem from"./nuvem.js";
+import{SUPABASE_URL,SUPABASE_CHAVE}from"./config.js";
 import{forma,resumo,previa}from"./forma.js";
 
 /* ---------- telas ---------- */
@@ -88,12 +90,50 @@ function telaEtiquetas(p){
     p.rotulos.map((r,i)=>el("div",{className:"item linha",style:"flex-wrap:nowrap"},el("input",{type:"color",value:r.cor,"aria-label":"Cor de "+r.nome,onchange:e=>{r.cor=e.target.value;salvar()}}),el("input",{value:r.nome,"aria-label":"Nome do rótulo",oninput:e=>{r.nome=e.target.value;salvar()}}),el("button",{className:"b x","aria-label":"Excluir "+r.nome,onclick:async()=>{if(await confirmar(`Excluir o rótulo ${r.nome}?`)){p.rotulos.splice(i,1);p.treinos.forEach(t=>{if(t.rotulo===r.id)t.rotulo=""});if(filtro===r.id)filtro="";salvar();render()}}},"✕"))),
     el("p",{style:"margin-top:10px"},el("button",{className:"b",onclick:()=>{p.rotulos.push({id:novoId(),nome:"Novo rótulo",cor:"#5b7a92"});salvar();render()}},"Adicionar rótulo")))]}
 function telaPerfil(p){const arq=el("input",{type:"file",accept:".json,application/json",onchange:async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!valido(d))throw 0;if(await confirmar("Substituir todos os perfis deste aparelho pelos do backup?")){setDb(migrar(d));if(!db.perfis.some(x=>x.id===db.atual))db.atual=db.perfis[0].id;sel.clear();filtro="";salvar();render();aviso("Backup restaurado")}}catch(x){aviso("Este arquivo não é um backup do Passada.")}}});
-  return[el("section",{className:"sec"},el("h2",{style:"margin-bottom:12px"},"Perfil atual"),el("label",{},"Nome",el("input",{value:p.nome,onchange:e=>{p.nome=e.target.value.trim()||p.nome;salvar();render()}})),
+  return[telaConta(),el("section",{className:"sec"},el("h2",{style:"margin-bottom:12px"},"Perfil atual"),el("label",{},"Nome",el("input",{value:p.nome,onchange:e=>{p.nome=e.target.value.trim()||p.nome;salvar();render()}})),
     el("label",{},"Margem do alerta de pace",el("div",{style:"display:grid;grid-template-columns:110px 1fr;gap:8px;max-width:360px"},
       el("input",{type:"number","aria-label":"Valor da margem",inputMode:"decimal",step:p.margemTipo==="%"?"0.5":"1",min:0,max:p.margemTipo==="%"?20:60,value:p.margem,onchange:e=>{p.margem=Math.min(p.margemTipo==="%"?20:60,Math.max(0,+e.target.value||0));salvar();render()}}),
       el("select",{className:"c","aria-label":"Unidade da margem",onchange:e=>{p.margemTipo=e.target.value;p.margem=p.margemTipo==="%"?3:10;salvar();render()}},el("option",{value:"s",selected:p.margemTipo!=="%"},"segundos por km"),el("option",{value:"%",selected:p.margemTipo==="%"},"% do pace")))),
     el("p",{className:"nota"},`Um alvo de 5:50/km vira um alerta de ${rel(350-margemSeg(p,350))} a ${rel(350+margemSeg(p,350))}. Alvos que já são uma faixa não mudam.`),
     db.perfis.length>1&&el("button",{className:"b x",onclick:async()=>{if(await confirmar(`Excluir o perfil ${p.nome} e seus ${p.treinos.length} treinos?`)){db.perfis=db.perfis.filter(x=>x!==p);db.atual=db.perfis[0].id;sel.clear();filtro="";salvar();render()}}},"Excluir este perfil")),
   el("section",{className:"sec"},el("h2",{style:"margin-bottom:12px"},"Novo perfil"),el("form",{className:"linha",onsubmit:e=>{e.preventDefault();const n=e.target.elements.n.value.trim();if(!n)return;const x=perfilNovo(n);db.perfis.push(x);migrar(db);db.atual=x.id;sel.clear();filtro="";salvar();render();aviso(`Perfil ${n} criado`)}},el("input",{name:"n",required:true,placeholder:"Nome","aria-label":"Nome do novo perfil",style:"flex:1"}),el("button",{className:"b p"},"Criar perfil"))),
-  el("section",{className:"sec"},el("h2",{},"Backup"),el("p",{className:"nota"},"Os dados ficam só neste navegador, e o Safari pode apagá-los se você passar dias sem abrir a página. Guarde um backup."),el("button",{className:"b",onclick:()=>baixar(new Blob([JSON.stringify(db)],{type:"application/json"}),"Passada backup.json")},"Baixar backup"),el("label",{style:"margin-top:14px"},"Restaurar backup",el("div",{},arq)))]}
+  el("section",{className:"sec"},el("h2",{},"Backup"),el("p",{className:"nota"},nuvem.conta()?"Seus dados ficam na nuvem e neste aparelho. O backup é uma cópia extra, num arquivo.":"Os dados ficam só neste navegador, e o Safari pode apagá-los se você passar dias sem abrir a página. Guarde um backup."),el("button",{className:"b",onclick:()=>baixar(new Blob([JSON.stringify(db)],{type:"application/json"}),"Passada backup.json")},"Baixar backup"),el("label",{style:"margin-top:14px"},"Restaurar backup",el("div",{},arq)))]}
+/* ---------- conta e sincronização ---------- */
+let emailEnviado="";
+const hora=d=>d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+const textoEstado=e=>({sincronizando:"Sincronizando…",ok:`Sincronizado às ${e.hora&&hora(e.hora)}.`,pendente:"Há mudanças ainda não enviadas. Elas vão para a nuvem quando houver internet.",erro:`Não foi possível sincronizar: ${e.msg}`})[e.fase]||"";
+function telaConta(){const f=nuvem.estadoNuvem().fase;if(f==="local")return null;
+  const sec=el("section",{className:"sec"},el("h2",{style:"margin-bottom:4px"},"Conta"));
+  const ocupado=async(b,acao)=>{b.disabled=true;try{await acao()}catch(e){aviso(e.message)}finally{b.disabled=false}};
+  const email=nuvem.conta();
+  if(email){const st=el("p",{className:"nota"});
+    nuvem.ouvir(e=>{if(!st.isConnected&&st.dataset.ok)return false;st.dataset.ok=1;st.className=e.fase==="erro"?"err":"nota";st.textContent=textoEstado(e)});
+    const bs=el("button",{className:"b",onclick:e=>ocupado(e.target,()=>nuvem.sincronizar())},"Sincronizar agora");
+    const bx=el("button",{className:"b x",onclick:e=>ocupado(e.target,async()=>{
+      let r=await nuvem.sair();
+      if(r==="pendente"&&await confirmar("Excluir as mudanças deste aparelho que ainda não foram para a nuvem e sair?"))r=await nuvem.sair(true);
+      if(r==="ok")aviso("Você saiu da conta")})},"Sair");
+    sec.append(el("p",{},"Conectado como ",el("strong",{},email),"."),st,el("div",{className:"linha"},bs,bx));return sec}
+  sec.append(el("p",{className:"nota"},"Entre com seu e-mail para guardar os treinos na nuvem e usar em mais de um aparelho. Os treinos que já estão aqui vão junto."));
+  if(!emailEnviado){const inp=el("input",{type:"email",required:true,autocomplete:"email",placeholder:"voce@exemplo.com","aria-label":"E-mail",style:"flex:1"}),b=el("button",{className:"b p"},"Enviar código");
+    sec.append(el("form",{className:"linha",onsubmit:e=>{e.preventDefault();ocupado(b,async()=>{await nuvem.enviarCodigo(inp.value.trim());emailEnviado=inp.value.trim();render()})}},inp,b));return sec}
+  const cod=el("input",{required:true,inputMode:"numeric",autocomplete:"one-time-code",pattern:"[0-9]{6,10}",placeholder:"123456","aria-label":"Código",style:"flex:1;max-width:200px"}),b=el("button",{className:"b p"},"Entrar");
+  sec.append(el("p",{},`Enviamos um e-mail para ${emailEnviado}. Digite o código que veio nele, ou toque no link do e-mail neste mesmo navegador.`),
+    el("form",{className:"linha",onsubmit:e=>{e.preventDefault();ocupado(b,async()=>{await nuvem.entrar(emailEnviado,cod.value.trim());emailEnviado=""})}},cod,b),
+    el("p",{style:"margin-top:8px"},el("button",{className:"b",onclick:()=>{emailEnviado="";render()}},"Usar outro e-mail")));return sec}
+// Pergunta qual versão manter quando o aparelho e a nuvem têm dados diferentes.
+function escolherDados(tipo){return new Promise(ok=>{const d=$("escolha");let r=null;
+  const texto=tipo==="primeiro"?"Sua conta já tem treinos na nuvem, diferentes dos que estão neste aparelho. Qual você quer manter?":"Este aparelho e a nuvem foram alterados ao mesmo tempo, por exemplo em outro celular. Qual versão você quer manter?";
+  const bt=(n,v,c)=>el("button",{className:c,onclick:()=>{r=v;d.close()}},n);
+  d.replaceChildren(el("div",{className:"corpo"},el("h2",{},"Escolha os dados"),el("p",{},texto),el("p",{className:"nota"},"A outra versão será descartada. Se quiser guardá-la, baixe antes um backup deste aparelho."),
+    el("div",{style:"display:grid;gap:8px"},bt("Manter os da nuvem","nuvem","b p"),bt("Manter os deste aparelho","aparelho","b p"),
+      el("button",{className:"b",onclick:()=>baixar(new Blob([JSON.stringify(db)],{type:"application/json"}),"Passada backup.json")},"Baixar backup deste aparelho"),bt("Decidir depois",null,"b"))));
+  d.onclose=()=>ok(r);d.showModal()})}
+let faseAnt="";
+if(SUPABASE_URL&&SUPABASE_CHAVE){
+  import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm").then(({createClient})=>{
+    nuvem.ouvir(e=>{const logado=!!nuvem.conta(),k=e.fase==="local"?"local":logado?"in":"out";if(k!==faseAnt){faseAnt=k;if(aba==="Perfil")render()}
+      if(e.fase==="erro")aviso("Não foi possível sincronizar. Veja a aba Perfil.")});
+    nuvem.iniciar(createClient(SUPABASE_URL,SUPABASE_CHAVE),{escolher:escolherDados,aoTrocar:()=>{sel.clear();filtro="";if($("dlg").open)$("dlg").close();render()}})})
+  .catch(()=>aviso("Não foi possível carregar a sincronização. Os dados continuam salvos neste aparelho."))}
 render();
