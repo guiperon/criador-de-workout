@@ -37,13 +37,17 @@ Para ligar:
 2. No **SQL Editor**, rode o conteúdo de `supabase/schema.sql`.
 3. Em **Authentication → URL Configuration**, coloque o endereço do app em **Site URL**
    (`https://guiperon.github.io/criador-de-workout/`).
-4. Em **Authentication → Email Templates**, nos modelos **Magic Link** e **Confirm signup**,
+4. Configure um servidor de e-mail próprio em **Authentication → Emails → SMTP Settings**
+   (por exemplo o Brevo, gratuito). O e-mail padrão do Supabase só entrega para os membros do
+   projeto, cerca de 2 por hora, e em projetos gratuitos não deixa editar os modelos.
+5. Em **Authentication → Email Templates**, nos modelos **Magic Link** e **Confirm signup**,
    acrescente o código ao texto, por exemplo: `<p>Seu código: {{ .Token }}</p>`.
    No iPhone, quem usa o app pela Tela de Início precisa digitar o código, porque o link abre no Safari.
-5. Em **Project Settings → API**, copie a **Project URL** e a chave **anon public** para `js/config.js`.
-   Nunca use a chave `service_role` no app.
+6. Em **Project Settings → API Keys**, copie a **Project URL** e a chave pública
+   (**publishable**, `sb_publishable_...`, ou a antiga **anon public**) para `js/config.js`.
+   Nunca use a chave secreta (`sb_secret_...` ou `service_role`) no app.
 
-
+## Testar localmente
 
 Por usar módulos, a página não abre com duplo clique (`file://`). Sirva a pasta:
 
