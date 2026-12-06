@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Passada">
+<meta name="theme-color" content="#174a6b">
+<title>Passada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
+<style>
+:root{--pista:#174a6b;--pista2:#1f6390;--fundo:#e9eff3;--papel:#fff;--tinta:#132b3c;--suave:#55697a;--linha:#c9d5de;--erro:#b3261e;--acao:#174a6b;--acaotxt:#fff;
+--i0:#a9b8c4;--i1:#6fb3d2;--i2:#49a37e;--i3:#d9a521;--i4:#e0712c;--i5:#c8324a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--fundo:#0e2231;--papel:#173247;--tinta:#eaf2f7;--suave:#a5bac9;--linha:#2d4e66;--erro:#ff9c92;--acao:#8fd0f2;--acaotxt:#0b2537;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:400 17px/1.4 "Barlow Semi Condensed",-apple-system,system-ui,sans-serif;padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--pista);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 0}
+.topo,main{max-width:720px;margin:auto}
+.linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.topo h1{font-size:26px;font-weight:700;margin:0;flex:1}
+header select{background:var(--pista2);border:0;border-radius:6px;color:#fff;padding:9px 10px;max-width:55vw;font-weight:600}
+nav{display:flex;margin-top:12px}
+nav button{flex:1;background:none;border:0;border-left:2px solid rgba(255,255,255,.35);color:#fff;padding:12px 10px;text-align:left;font-weight:500}
+nav button[aria-current=page]{background:var(--fundo);color:var(--tinta);font-weight:700;border-left-color:var(--fundo)}
+main{padding:18px 16px}
+h2{font-size:22px;margin:0 0 4px}
+p{margin:0 0 12px}.nota{color:var(--suave);font-size:15px}
+.b{border:1.5px solid var(--acao);background:transparent;color:var(--acao);border-radius:6px;padding:10px 14px;font-weight:600;min-height:44px;cursor:pointer}
+.b.p{background:var(--acao);color:var(--acaotxt)}.b.x{border-color:transparent;color:var(--erro)}.b:disabled{opacity:.45}
+:focus-visible{outline:3px solid #d9a521;outline-offset:2px}
+input:not([type=checkbox]):not([type=color]):not([type=file]),select.c,textarea{width:100%;background:var(--papel);border:1px solid var(--linha);border-radius:6px;padding:10px;font-size:17px;min-height:44px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}label>*{margin-top:4px;font-weight:400}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acao);flex:none;margin:0}
+input[type=color]{width:44px;height:44px;border:0;background:none;padding:0;flex:none}
+.filtros{display:flex;gap:6px;overflow-x:auto;margin:16px 0 10px}
+.filtros button{white-space:nowrap;border:0;background:none;padding:8px 10px;min-height:40px;border-radius:6px}
+.filtros button[aria-pressed=true]{background:var(--papel);font-weight:700}
+.treino{display:flex;gap:12px;align-items:center;background:var(--papel);border-left:6px solid var(--cor,var(--i0));padding:10px 12px;margin-bottom:3px}
+.treino .abre{flex:1;min-width:0;border:0;background:none;text-align:left;padding:0;cursor:pointer}
+.treino strong{display:block;font-size:18px}.treino small{color:var(--suave);font-size:15px;display:block}
+.forma{display:block;width:100%;height:30px;margin-top:6px}
+.err{color:var(--erro)!important}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--papel);border-top:1px solid var(--linha);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:2}
+.barra .linha{max-width:720px;margin:auto;flex-wrap:nowrap}.barra .p{flex:1}
+dialog{border:0;padding:0;width:min(680px,100vw);max-width:100vw;max-height:100dvh;background:var(--fundo);color:var(--tinta);border-radius:10px}
+dialog::backdrop{background:rgba(8,25,38,.6)}
+dialog form,dialog .corpo{padding:18px 16px}
+@media(max-width:640px){dialog{height:100dvh;border-radius:0;margin:0}}
+textarea{font-size:18px;line-height:1.45;min-height:130px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.chips button{border:1px solid var(--linha);background:var(--papel);border-radius:6px;padding:7px 10px;min-height:40px}
+.previa{background:var(--papel);padding:12px;margin-bottom:14px}.previa ol{margin:8px 0 0;padding:0;list-style:none}
+.previa li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--linha)}.previa li.in{padding-left:18px}
+.item{background:var(--papel);padding:10px;margin-bottom:3px}
+.item .g{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.sec{margin-bottom:30px}
+.rol{max-height:40vh;overflow:auto;margin-bottom:12px}
+#aviso{position:fixed;left:16px;right:16px;bottom:150px;max-width:480px;margin:auto;background:var(--tinta);color:var(--fundo);padding:12px 16px;border-radius:6px;z-index:9}
+#aviso:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="topo"><div class="linha"><h1>Passada</h1><select id="perfil" aria-label="Perfil"></select></div><nav id="nav"></nav></div></header>
+<main id="main"></main>
+<div id="barra"></div>
+<dialog id="dlg"></dialog>
+<dialog id="conf" style="height:auto;margin:auto;width:min(360px,90vw);border-radius:10px"></dialog>
+<div id="aviso" role="status"></div>
+<script>
+"use strict";
+/* ---------- utilidades ---------- */
+const $=id=>document.getElementById(id);
+const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim().replace(/\s+/g," ");
+const novoId=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+  const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");return h.replace(/^(.{8})(.{4})(.{4})(.{4})/,"$1-$2-$3-$4-")};
+const rel=s=>{s=Math.round(s);const h=s/3600|0,m=(s%3600)/60|0,x=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`};
+const nbr=n=>String(+n.toFixed(2)).replace(".",",");
+function el(tag,props,...kids){const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(props||{})){if(v==null||v===false)continue;
+    if(k.startsWith("on"))e.addEventListener(k.slice(2),v);
+    else if(k==="style")e.style.cssText=v;
+    else if(k in e&&k!=="list")e[k]=v;else e.setAttribute(k,v)}
+  e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e}
+let tAviso;function aviso(t){$("aviso").textContent=t;clearTimeout(tAviso);tAviso=setTimeout(()=>$("aviso").textContent="",4500)}
+const dataBr=d=>{if(!d)return"";const x=new Date(d+"T12:00");return x.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".","")};
+
+// confirmação na própria página: alguns visualizadores bloqueiam o confirm() do navegador
+function confirmar(texto){return new Promise(ok=>{const d=$("conf");let r=false;
+  d.replaceChildren(el("div",{className:"corpo"},el("p",{},texto),el("div",{className:"linha"},el("button",{className:"b p",onclick:()=>{r=true;d.close()}},texto.startsWith("Excluir")?"Excluir":"Substituir"),el("button",{className:"b",onclick:()=>d.close()},"Cancelar"))));
+  d.onclose=()=>ok(r);d.showModal()})}
+
+/* ---------- dados ---------- */
+const CHAVE="passada.v1";
+const perfilNovo=nome=>({id:novoId(),nome,cinco:"30:00",margem:10,
+  tags:[["Leve / easy","122-133%"],["Moderado","114%"],["Limiar","105,5%"],["R10 / ritmo de 10 km","104,3%"],["Forte","100%"],["Intervalado","97%"],["Rápido","93%"],["Trote / float","",true]].map(([nome,alvo,rec])=>({nome,alvo,rec:!!rec})),
+  rotulos:[["Leve","#49a37e"],["Qualidade","#e0712c"],["Longão","#1f6390"],["Reteste","#8a5cb8"],["Prova","#c8324a"]].map(([nome,cor])=>({id:novoId(),nome,cor})),
+  treinos:[]});
+let db;try{db=JSON.parse(localStorage.getItem(CHAVE))}catch(e){}
+if(!valido(db)){const p=perfilNovo("Meu perfil");db={perfis:[p],atual:p.id}}
+function valido(d){return!!d&&Array.isArray(d.perfis)&&d.perfis.length>0&&d.perfis.every(p=>p&&typeof p.id==="string"&&typeof p.nome==="string"&&["tags","rotulos","treinos"].every(k=>Array.isArray(p[k]))&&p.treinos.every(t=>t&&typeof t.texto==="string"&&typeof t.nome==="string"))}
+const FC={leve:"Z2",moderado:"Z3",limiar:"Z4",r10:"Z4",forte:"Z5",intervalado:"Z5",rapido:"Z5"};
+function migrar(d){for(const p of d.perfis)for(const g of p.tags){if(g.tipo)continue;g.alvo=g.alvo||"";
+  if(/^(z|zona)\s*[1-5]$|bpm$/.test(norm(g.alvo))){g.tipo="freq";g.fc=g.alvo;g.alvo=""}else{g.tipo="ritmo";g.fc=FC[norm(g.nome.split("/")[0])]||""}}return d}
+migrar(db);
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(db))}catch(e){aviso("Não foi possível salvar neste navegador. Faça um backup na aba Perfil.")}}
+const P=()=>db.perfis.find(p=>p.id===db.atual)||db.perfis[0];
+const seg=s=>{const m=/^(\d+):(\d\d)(?::(\d\d))?$/.exec(String(s).trim());return m?(m[3]!=null?+m[1]*3600+ +m[2]*60+ +m[3]:+m[1]*60+ +m[2]):NaN};
+const ritmo5=p=>{const s=seg(p.cinco);return s>=600&&s<=7200?s/5:360};
+
+const margemSeg=(p,pace)=>{const k=Math.max(0,+p.margem||0);return p.margemTipo==="%"?Math.round(pace*k/100):k};
+/* ---------- leitura do texto ---------- */
+function lerAlvo(t,p){ // pace, % do pace de 5 km, zona ou bpm
+  t=norm(t).replace(/[–—]/g,"-").replace(/^@\s*/,"");if(!t)return null;let m;
+  const faixa=(a,b)=>{let lo=Math.min(a,b),hi=Math.max(a,b);if(lo<120||hi>1200)throw Error(`Pace fora do normal: ${t}`);
+    if(lo===hi){const k=margemSeg(p,lo);lo-=k;hi+=k}return{t:"pace",a:lo,b:hi}};
+  if(m=/^(?:zona|z)\s*([1-5])$/.exec(t))return{t:"zona",z:+m[1]};
+  if(m=/^(\d{2,3})\s*-\s*(\d{2,3})\s*bpm$/.exec(t))return{t:"bpm",a:Math.min(m[1],m[2]),b:Math.max(m[1],m[2])};
+  if(m=/^(\d+(?:[.,]\d+)?)\s*%?(?:\s*-\s*(\d+(?:[.,]\d+)?)\s*)?%$/.exec(t)){const f=x=>Math.round(ritmo5(p)*x.replace(",",".")/100/5)*5;return faixa(f(m[1]),f(m[2]||m[1]))}
+  if(m=/^(\d{1,2}:\d\d)(?:\s*-\s*(\d{1,2}:\d\d))?\s*(?:\/\s*km)?$/.exec(t))return faixa(seg(m[1]),seg(m[2]||m[1]));
+  throw Error(`Não entendi o alvo "${t}". Use 5:50/km, 5:40-6:00/km, Z2 ou 120-150bpm`)}
+function alvoTag(g,p){if(g.tipo!=="freq")return lerAlvo(g.alvo,p);
+  const a=lerAlvo(g.fc,p);if(a&&a.t==="pace")throw Error("Use uma faixa como 120-150");if(a&&a.t==="bpm"&&(a.a<40||a.b>230||a.a===a.b))throw Error("Use uma faixa entre 40 e 230 bpm");return a}
+const alvoTxt=a=>!a?"sem alvo":a.t==="pace"?(a.a===a.b?rel(a.a):`${rel(a.a)}–${rel(a.b)}`)+"/km":a.t==="zona"?`zona ${a.z}`:`${a.a}–${a.b} bpm`;
+const acharTag=(t,p)=>p.tags.find(g=>g.nome.split("/").some(n=>norm(n)&&norm(n)===t));
+function lerDur(s){let m;
+  if(m=/^(livre|open)\b\s*/.exec(s))return[{t:"livre"},s.slice(m[0].length)];
+  if(m=/^(\d+):(\d\d)(?::(\d\d))?(?!\s*[-\/\d])\s*/.exec(s))return[{t:"tempo",v:seg(m[0].trim())},s.slice(m[0].length)];
+  if(m=/^(\d+)\s*(?:min|')\s*(\d+)\s*(?:seg|sec|s|")?(?![a-z\d])\s*/.exec(s))return[{t:"tempo",v:m[1]*60+ +m[2]},s.slice(m[0].length)];
+  if(m=/^(\d+(?:\.\d+)?)\s*(km|minutos?|min|segundos?|seg|sec|s|metros?|m|h|'|")(?![a-z\d])\s*/.exec(s)){const n=+m[1],u=m[2];
+    const g=u==="km"?{t:"km",v:n}:/^(m|metros?)$/.test(u)?{t:"m",v:n}:{t:"tempo",v:u==="h"?n*3600:/^(min|')/.test(u)?n*60:n};
+    if(!(g.v>0))throw Error("A duração precisa ser maior que zero");return[g,s.slice(m[0].length)]}
+  return null}
+const REC=/^(trote|float|rec|recuperacao|descanso|caminhada|caminhando)$/;
+function lerPasso(s,p){const orig=s;s=s.trim().replace(/^\(|\)$/g,"").trim();let rec=false,m;
+  if(!lerDur(s)){if(m=/^(run|corrida|correr|reteste|prova|longao|tiro)[:\s]+/.exec(s))s=s.slice(m[0].length);
+    else if(m=/^(\S+)\s+/.exec(s)){if(REC.test(m[1])){rec=true;s=s.slice(m[0].length)}else if(acharTag(m[1],p))s=s.slice(m[0].length)+" "+m[1]}}
+  const d=lerDur(s);if(!d)throw Error(`Falta a duração em "${orig.trim()}". Exemplos: 5km, 400m, 3 min, 1:30`);
+  let[tag,...at]=d[1].split("@");tag=tag.trim().replace(/^(de|em|a)\s+/,"");let alvo=null,nomeado=false;
+  if(tag){const g=acharTag(tag,p);
+    if(g){alvo=alvoTag(g,p);rec=rec||!!g.rec;nomeado=true}
+    else if(REC.test(tag))rec=true;
+    else{try{alvo=lerAlvo(tag,p)}catch(e){throw Error(`Não conheço o ritmo "${tag}". Crie uma etiqueta com esse nome ou use @ 5:50/km`)}}}
+  if(at.length)alvo=lerAlvo(at.join("@"),p);
+  return{dur:d[0],alvo,rec,nomeado}}
+function lerTreino(txt,p){const r={aq:null,blocos:[],des:null};
+  const ls=String(txt).split(/[\n;|]/).map(l=>l.replace(/#.*/,"").trim()).filter(Boolean);
+  ls.forEach((bruta,i)=>{let l=norm(bruta).replace(/[’′‘]/g,"'").replace(/[”″“]/g,'"').replace(/''/g,'"').replace(/(\d),(\d)/g,"$1.$2"),m;
+    if(m=/^(aquecimento|aquecer|warm ?up)[:\s]+(.+)/.exec(l)){if(i)throw Error("O aquecimento precisa ser a primeira linha");r.aq=lerPasso(m[2],p);return}
+    if(m=/^(desaquecimento|desaquecer|cool ?down)[:\s]+(.+)/.exec(l)){if(i!==ls.length-1)throw Error("O desaquecimento precisa ser a última linha");r.des=lerPasso(m[2],p);return}
+    let vezes=1;if(m=/^(\d+)\s*[x×]\s*(.+)/.exec(l)){vezes=+m[1];l=m[2].replace(/^\((.*)\)$/,"$1");if(vezes<1||vezes>99)throw Error("Use de 1 a 99 repetições")}
+    const ps=l.split(/[,+]/).filter(x=>x.trim()).map(x=>lerPasso(x,p));
+    if(m)ps.forEach((s,k)=>{if(k&&!s.alvo&&!s.nomeado)s.rec=true});
+    if(m)r.blocos.push({vezes,passos:ps});else ps.forEach(s=>r.blocos.push({vezes:1,passos:[s]}))});
+  if(!r.blocos.length)throw Error("Escreva pelo menos uma corrida ou repetição");return r}
+function analisar(t,p=P()){try{return{ok:lerTreino(t,p)}}catch(e){return{erro:e.message}}}
+
+/* ---------- arquivo .workout (protobuf do WorkoutKit) ---------- */
+const vi=n=>{const o=[];while(n>127){o.push(n&127|128);n>>>=7}o.push(n);return o};
+const num=(f,n)=>[...vi(f<<3),...vi(n)];
+const dbl=(f,x)=>{const d=new DataView(new ArrayBuffer(8));d.setFloat64(0,x,true);return[...vi(f<<3|1),...new Uint8Array(d.buffer)]};
+const msg=(f,b)=>[...vi(f<<3|2),...vi(b.length),...b];
+const str=(f,s)=>msg(f,[...new TextEncoder().encode(s)]);
+const qtd=(u,v)=>[...num(1,u),...dbl(2,v)];
+const meta=d=>d.t==="livre"?num(1,4):d.t==="tempo"?[...num(1,1),...msg(2,qtd(1,d.v))]:[...num(1,3),...msg(4,qtd(d.t==="km"?2:1,d.v))];
+function alerta(a,atual){
+  if(a.t==="zona")return[...num(1,5),...num(2,3),...msg(7,msg(1,num(1,a.z)))];
+  if(a.t==="bpm")return[...num(1,5),...num(2,2),...msg(7,msg(2,[...msg(1,dbl(1,a.a)),...msg(2,dbl(1,a.b))]))];
+  const v=x=>[...msg(1,qtd(1,1000/x)),...msg(2,qtd(1,1))];
+  return a.a===a.b?[...num(1,atual?2:1),...num(2,1),...msg(4,msg(1,v(a.a)))]
+    :[...num(1,atual?2:1),...num(2,2),...msg(4,msg(2,[...msg(1,v(a.b)),...msg(2,v(a.a))]))]}
+const passoPb=(s,atual)=>[...msg(1,meta(s.dur)),...(s.alvo?msg(2,alerta(s.alvo,atual)):[])];
+// local: 2 = interna, 3 = externa (HKWorkoutSessionLocationType)
+function codificar(nome,r,interna=false,uuid=novoId()){
+  const w=[...num(1,37),...num(2,interna?2:3),...str(3,nome),...(r.aq?msg(4,passoPb(r.aq)):[]),
+    ...r.blocos.flatMap(b=>msg(5,[...b.passos.flatMap(s=>msg(1,[...num(1,s.rec?2:1),...msg(2,passoPb(s,b.vezes>1))])),...num(2,b.vezes)])),
+    ...(r.des?msg(6,passoPb(r.des)):[])];
+  return new Uint8Array([...str(9,uuid.toUpperCase()),...msg(11,w),...num(1000,1),...num(1002,5)])}
+
+/* ---------- zip: escrever (sem compressão) e ler (xlsx) ---------- */
+function crc(b){let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xEDB88320:0)}return~c>>>0}
+function zipar(arqs){const partes=[],dir=[];let pos=0;
+  for(const[nome,b]of arqs){const n=new TextEncoder().encode(nome),c=crc(b);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,b.length,true);h.setUint32(22,b.length,true);h.setUint16(26,n.length,true);
+    const d=new DataView(new ArrayBuffer(46));d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,33,true);d.setUint32(16,c,true);d.setUint32(20,b.length,true);d.setUint32(24,b.length,true);d.setUint16(28,n.length,true);d.setUint32(42,pos,true);
+    partes.push(h.buffer,n,b);dir.push(d.buffer,n);pos+=30+n.length+b.length}
+  const tam=dir.reduce((s,x)=>s+x.byteLength,0),f=new DataView(new ArrayBuffer(22));f.setUint32(0,0x06054b50,true);f.setUint16(8,arqs.length,true);f.setUint16(10,arqs.length,true);f.setUint32(12,tam,true);f.setUint32(16,pos,true);
+  return new Blob([...partes,...dir,f.buffer],{type:"application/zip"})}
+async function deszipar(buf){const v=new DataView(buf),out={};let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error("Este arquivo não é um .xlsx válido");
+  let n=v.getUint16(e+10,true),o=v.getUint32(e+16,true);
+  while(n--){const met=v.getUint16(o+10,true),cs=v.getUint32(o+20,true),nl=v.getUint16(o+28,true),xl=v.getUint16(o+30,true),cl=v.getUint16(o+32,true),lo=v.getUint32(o+42,true);
+    const nome=new TextDecoder().decode(new Uint8Array(buf,o+46,nl));o+=46+nl+xl+cl;
+    if(!/^xl\/(sharedStrings|worksheets\/sheet\d+)\.xml$/.test(nome))continue;
+    const ini=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=new Blob([new Uint8Array(buf,ini,cs)]);
+    out[nome]=met?await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).text():await raw.text()}
+  return out}
+async function lerXlsx(buf){const z=await deszipar(buf),xml=s=>new DOMParser().parseFromString(s,"text/xml"),tx=e=>[...e.getElementsByTagNameNS("*","t")].map(t=>t.textContent).join("");
+  const ss=z["xl/sharedStrings.xml"]?[...xml(z["xl/sharedStrings.xml"]).getElementsByTagNameNS("*","si")].map(tx):[];
+  return Object.keys(z).filter(k=>/sheet\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/))).map(k=>[...xml(z[k]).getElementsByTagNameNS("*","row")].map(r=>{const linha=[];
+    for(const c of r.getElementsByTagNameNS("*","c")){let i=0;const ref=(c.getAttribute("r")||"").match(/[A-Z]+/);if(ref){for(const ch of ref[0])i=i*26+ch.charCodeAt(0)-64;i--}else i=linha.length;
+      const t=c.getAttribute("t"),val=c.getElementsByTagNameNS("*","v")[0]?.textContent??"";linha[i]=t==="s"?ss[+val]??"":t==="inlineStr"?tx(c):val}
+    return Array.from(linha,x=>x??"")}))}
+function lerCsv(t){t=t.replace(/^﻿/,"");const l1=t.split("\n")[0],d=l1.includes("\t")?"\t":l1.includes(";")?";":",";
+  const rows=[[""]];let q=false;for(let i=0;i<t.length;i++){const c=t[i],r=rows[rows.length-1];
+    if(q){if(c==='"'){if(t[i+1]==='"'){r[r.length-1]+='"';i++}else q=false}else r[r.length-1]+=c}
+    else if(c==='"'&&r[r.length-1]==="")q=true;else if(c===d)r.push("");else if(c==="\n")rows.push([""]);else if(c!=="\r")r[r.length-1]+=c}
+  return rows}
+function lerData(s){s=String(s??"").trim();let m;
+  if(/^\d{5}(\.\d+)?$/.test(s))return new Date(Date.UTC(1899,11,30)+Math.floor(+s)*864e5).toISOString().slice(0,10);
+  if(m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s))return m[0];
+  if(m=/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/.exec(s)){let y=m[3]?+m[3]:0;if(y&&y<100)y+=2000;
+    if(!y){const h=new Date();y=h.getFullYear();if((h-new Date(y,m[2]-1,m[1]))/864e5>180)y++}
+    if(+m[2]<1||+m[2]>12||+m[1]<1||+m[1]>31)return"";
+    return`${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`}return""}
+const COL={data:/^(data|date)$/,nome:/^(nome|titulo|name)$/,texto:/^(treino|texto|descricao|passos|workout)$/,rotulo:/^(rotulo|tipo|categoria|label)$/,km:/^(km|distancia.*)$/,local:/^(local|corrida|ambiente)$/};
+function tabela(rows,p,aq){let hi=-1,c={};
+  for(let i=0;i<Math.min(15,rows.length)&&hi<0;i++){const x={};rows[i].forEach((v,j)=>{for(const k in COL)if(x[k]==null&&COL[k].test(norm(v)))x[k]=j});if(x.texto!=null){hi=i;c=x}}
+  if(hi<0)return null;
+  return rows.slice(hi+1).map(r=>{const g=k=>c[k]==null?"":String(r[c[k]]??"").trim();let texto=g("texto");if(!texto)return null;
+    const base=texto,km=parseFloat(g("km").replace(",",".")),n=norm(texto);
+    if(km>0&&!/\d/.test(n)){const longo=/^longao/.test(n),t=longo?"":n;if(longo||acharTag(t,p))texto=`Corrida ${nbr(km)}km ${longo?"Leve":base}`}
+    if(aq&&/^\s*([2-9]|\d{2,})\s*[x×]/i.test(texto)&&!/aquec|warm|cool/i.test(texto))texto=`Aquecimento 1,5km Leve\n${texto}\nDesaquecimento 1km Leve`;
+    texto=texto.split(/\s*[;|\n]\s*/).join("\n");
+    let rot=g("rotulo");if(!rot)rot=/^longao/.test(n)?"Longão":/^prova/.test(n)?"Prova":/^reteste/.test(n)?"Reteste":/[x×]\s*\d/.test(n)?"Qualidade":/^leve/.test(n)?"Leve":"";
+    return{nome:(g("nome")||(base.includes("\n")?base.split("\n")[0]:base)).slice(0,60),data:lerData(g("data")),texto,rot,local:/intern|esteira|indoor/.test(norm(g("local")))?"interna":"externa"}}).filter(Boolean)}
+function incluir(lista){const p=P();for(const t of lista){let r=t.rot&&p.rotulos.find(x=>norm(x.nome)===norm(t.rot));
+    if(t.rot&&!r){r={id:novoId(),nome:t.rot,cor:"#5b7a92"};p.rotulos.push(r)}
+    p.treinos.push({id:novoId(),nome:t.nome,data:t.data,texto:t.texto,rotulo:r?r.id:"",local:t.local||"externa"})}salvar()}
+
+/* ---------- plano de 10 km ---------- */
+function plano10(){const q=(n,s)=>[n,`Aquecimento 1,5km Leve\n${s}\nDesaquecimento 1km Leve`,"Qualidade"],lv=k=>["Leve",`Corrida ${k}km Leve`,"Leve"],rt=["Reteste 5 km","Aquecimento 2km Leve\nReteste 5km\nDesaquecimento 10 min Leve","Reteste"];
+  const W=[[5,q("6×1' forte","6 x 1 min Intervalado, 2 min Trote"),6],[5,q("8×1' forte","8 x 1 min Intervalado, 2 min Trote"),7],[6,q("3×5' moderado","3 x 5 min Moderado, 2 min Trote"),8],[5,lv(5),6],[6,q("6×400 m rápido","6 x 400m Rápido, 200m Trote"),9],[6,q("3×8' limiar","3 x 8 min Limiar, 2 min Trote"),10],[6,q("5×3' intervalado","5 x 3 min Intervalado, 2 min Trote"),10],[6,rt,9],[5,lv(5),7],[7,q("5×1 km forte","5 x 1km Forte, 2 min Trote"),11],[7,q("2×12' limiar","2 x 12 min Limiar, 3 min Trote"),12],[7,q("8×400 m rápido","8 x 400m Rápido, 200m Trote"),12],[7,q("3×2 km ritmo de 10 km","3 x 2km R10, 3 min Trote"),13],[7,rt,10],[7,q("6×1 km forte","6 x 1km Forte, 2 min Trote"),13],[8,q("2×3 km ritmo de 10 km","2 x 3km R10, 3 min Trote"),14],[6,lv(6),10],[7,rt,12],[6,q("5×1 km ritmo de 10 km","5 x 1km R10, 2 min Trote"),9],[5,["Leve + 4 soltos","Corrida 3km Leve\n4 x 20 seg Rápido, 1 min Trote\nCorrida 0,5km Leve","Leve"],0]];
+  const out=[];W.forEach(([t,qd,d],i)=>{const add=(dia,[n,x,r])=>out.push({nome:`S${i+1} ${n}`,data:new Date(Date.UTC(2026,11,7+7*i+dia)).toISOString().slice(0,10),texto:x,rot:r});
+    add(1,[`Leve ${t} km`,`Corrida ${t}km Leve`,"Leve"]);add(3,qd);
+    add(6,d?[`Longão ${d} km`,i===15?"Corrida 11km Leve\nCorrida 3km R10":`Corrida ${d}km Leve`,"Longão"]:["Prova 10 km","Corrida 10km R10","Prova"])});return out}
+
+/* ---------- desenho do treino ---------- */
+function medir(r,p){const r5=ritmo5(p),out=[];
+  const add=(s,tipo)=>{const pc=s.alvo?.t==="pace"?(s.alvo.a+s.alvo.b)/2:s.alvo?.t==="zona"?r5*[1.4,1.27,1.14,1.05,.97][s.alvo.z-1]:s.rec?r5*1.5:tipo?r5*1.3:r5*1.1;
+    const q=pc/r5,d=s.dur,t=d.t==="tempo"?d.v:d.t==="km"?d.v*pc:d.t==="m"?d.v/1000*pc:300,km=d.t==="km"?d.v:d.t==="m"?d.v/1000:t/pc;
+    out.push({t,km,n:s.rec?0:q>1.2?1:q>1.1?2:q>1.02?3:q>.98?4:5})};
+  if(r.aq)add(r.aq,1);r.blocos.forEach(b=>{for(let i=0;i<b.vezes;i++)b.passos.forEach(s=>add(s))});if(r.des)add(r.des,1);return out}
+function forma(r,p){const m=medir(r,p),tot=m.reduce((s,x)=>s+x.t,0),ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 1000 60");svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("class","forma");svg.setAttribute("aria-hidden","true");let x=0;
+  for(const s of m){const w=s.t/tot*1000,h=[12,24,33,42,51,60][s.n],e=document.createElementNS(ns,"rect");e.setAttribute("x",x);e.setAttribute("y",60-h);e.setAttribute("width",Math.max(1,w-3));e.setAttribute("height",h);e.style.fill=`var(--i${s.n})`;svg.append(e);x+=w}return svg}
+const resumo=(r,p)=>{const m=medir(r,p);return`cerca de ${nbr(Math.round(m.reduce((s,x)=>s+x.km,0)*10)/10)} km, ${Math.round(m.reduce((s,x)=>s+x.t,0)/60)} min`};
+const durTxt=d=>d.t==="livre"?"livre":d.t==="tempo"?rel(d.v):`${nbr(d.v)} ${d.t}`;
+function previa(txt){const a=analisar(txt),b=el("div",{className:"previa"});if(a.erro){b.append(el("span",{className:txt.trim()?"err":"nota"},txt.trim()?a.erro:"A prévia aparece aqui enquanto você escreve."));return b}
+  const li=(n,s,c)=>el("li",{className:c||""},el("span",{},`${n} ${durTxt(s.dur)}`),el("span",{},alvoTxt(s.alvo))),ol=el("ol");
+  if(a.ok.aq)ol.append(li("Aquecimento",a.ok.aq));
+  a.ok.blocos.forEach(k=>{if(k.vezes>1)ol.append(el("li",{},el("strong",{},`Repetir ${k.vezes} vezes`)));k.passos.forEach(s=>ol.append(li(s.rec?"Recuperação":"Corrida",s,k.vezes>1?"in":"")))});
+  if(a.ok.des)ol.append(li("Desaquecimento",a.ok.des));
+  b.append(el("strong",{},resumo(a.ok,P())),forma(a.ok,P()),ol);return b}
+
+/* ---------- telas ---------- */
+let aba="Treinos",filtro="",localExp="",sel=new Set();
+function render(){const p=P();
+  $("perfil").replaceChildren(...db.perfis.map(x=>el("option",{value:x.id,textContent:x.nome,selected:x.id===p.id})));
+  $("nav").replaceChildren(...["Treinos","Etiquetas","Perfil"].map(a=>el("button",{"aria-current":a===aba?"page":null,onclick:()=>{aba=a;render();scrollTo(0,0)}},a)));
+  $("main").replaceChildren(...{Treinos:telaTreinos,Etiquetas:telaEtiquetas,Perfil:telaPerfil}[aba](p));barra()}
+$("perfil").onchange=e=>{db.atual=e.target.value;sel.clear();filtro="";salvar();render()};
+function visiveis(p){return p.treinos.filter(t=>!filtro||t.rotulo===filtro).sort((a,b)=>(a.data||"9999").localeCompare(b.data||"9999"))}
+function telaTreinos(p){const out=[el("div",{className:"linha"},el("button",{className:"b p",onclick:()=>editar()},"Novo treino"),el("button",{className:"b",onclick:importar},"Importar tabela"))];
+  if(!p.treinos.length)return[...out,el("div",{style:"margin-top:28px"},el("h2",{},"Nenhum treino ainda"),el("p",{className:"nota"},"Escreva um treino, importe uma tabela ou comece pelo plano de 10 km: 20 semanas, de 08/12/2026 a 25/04/2027."),el("button",{className:"b",onclick:()=>{incluir(plano10());render();aviso("60 treinos adicionados")}},"Adicionar plano de 10 km"))];
+  out.push(el("div",{className:"filtros"},[{id:"",nome:"Todos"},...p.rotulos.filter(r=>p.treinos.some(t=>t.rotulo===r.id))].map(r=>el("button",{"aria-pressed":String(filtro===r.id),onclick:()=>{filtro=r.id;sel.clear();render()}},r.nome))));
+  const vis=visiveis(p),bons=vis.filter(t=>analisar(t.texto).ok);
+  out.push(el("p",{},el("button",{className:"b",onclick:()=>{const todos=bons.every(t=>sel.has(t.id));sel.clear();if(!todos)bons.forEach(t=>sel.add(t.id));render()}},bons.length&&bons.every(t=>sel.has(t.id))?"Limpar seleção":"Selecionar todos")));
+  for(const t of vis){const a=analisar(t.texto),r=p.rotulos.find(x=>x.id===t.rotulo);if(a.erro)sel.delete(t.id);
+    out.push(el("div",{className:"treino",style:r&&/^#[0-9a-f]{6}$/i.test(r.cor)?`--cor:${r.cor}`:""},
+      el("input",{type:"checkbox",checked:sel.has(t.id),disabled:!!a.erro,"aria-label":"Selecionar "+t.nome,onchange:e=>{e.target.checked?sel.add(t.id):sel.delete(t.id);barra()}}),
+      el("button",{className:"abre",onclick:()=>editar(t)},el("strong",{},t.nome),
+        el("small",{className:a.erro?"err":""},[dataBr(t.data),r?.nome,t.local==="interna"&&"interna",a.erro||resumo(a.ok,p)].filter(Boolean).join(", ")),a.ok&&forma(a.ok,p))))}
+  return out}
+function barra(){const n=sel.size;$("barra").replaceChildren(...(aba==="Treinos"&&n?[el("div",{className:"barra"},
+  el("div",{className:"linha",style:"margin-bottom:10px"},el("select",{className:"c",style:"flex:1","aria-label":"Local da corrida",onchange:e=>localExp=e.target.value},[["","Usar o local de cada treino"],["externa","Todos como corrida externa"],["interna","Todos como corrida interna"]].map(([v,n])=>el("option",{value:v,selected:v===localExp},n)))),
+  el("div",{className:"linha"},
+  el("button",{className:"b x",onclick:async()=>{if(await confirmar(`Excluir ${n} ${n>1?"treinos":"treino"}?`)){P().treinos=P().treinos.filter(t=>!sel.has(t.id));sel.clear();salvar();render()}}},"Excluir"),
+  el("button",{className:"b p",onclick:()=>exportar(P().treinos.filter(t=>sel.has(t.id)),localExp)},n>1?`Exportar ${n} treinos`:"Exportar treino")))]:[]))}
+const limpo=s=>s.replace(/['’"″]/g,"min").replace(/×/g,"x").replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim()||"treino";
+async function baixar(blob,nome){
+  if(navigator.standalone&&navigator.canShare){const f=new File([blob],nome,{type:blob.type});
+    if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name==="AbortError")return false}}}
+  const u=URL.createObjectURL(blob),a=el("a",{href:u,download:nome});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}
+async function exportar(lista,local=""){try{const usados=new Set();
+  const arqs=lista.sort((a,b)=>(a.data||"").localeCompare(b.data||"")).map(t=>{const dentro=local?local==="interna":t.local==="interna",base=(t.data?t.data+" ":"")+limpo(t.nome)+(dentro?" interna":"");let n=base,i=2;while(usados.has(n))n=base+" "+i++;usados.add(n);
+    return[n+".workout",codificar(t.nome,lerTreino(t.texto,P()),dentro)]});
+  const foi=arqs.length===1?await baixar(new Blob([arqs[0][1]],{type:"application/octet-stream"}),arqs[0][0]):await baixar(zipar(arqs),`Treinos ${limpo(P().nome)}.zip`);
+  if(foi)aviso(arqs.length===1?"Treino exportado. Abra o arquivo no iPhone.":`${arqs.length} treinos exportados. No app Arquivos, toque no .zip para abrir.`)}catch(e){aviso(e.message)}}
+function editar(t){const p=P(),novo=!t,d=$("dlg"),v=t||{nome:"",data:"",texto:"",rotulo:""};
+  const nome=el("input",{value:v.nome,required:true,maxLength:60,placeholder:"6×1' forte"}),data=el("input",{type:"date",value:v.data}),rot=el("select",{className:"c"},el("option",{value:""},"Sem rótulo"),p.rotulos.map(r=>el("option",{value:r.id,selected:r.id===v.rotulo},r.nome))),
+    loc=el("select",{className:"c"},[["externa","Externa (ao ar livre)"],["interna","Interna (esteira)"]].map(([k,n])=>el("option",{value:k,selected:k===(v.local||"externa")},n))),
+    txt=el("textarea",{value:v.texto,autocapitalize:"sentences",spellcheck:false,placeholder:"Aquecimento 1,5km Leve\n6 x 1 min Intervalado, 2 min Trote\nDesaquecimento 1km Leve"}),pv=el("div");
+  const up=()=>pv.replaceChildren(previa(txt.value)),ins=(s,linha)=>{const i=txt.selectionStart,antes=txt.value.slice(0,i),sep=linha?(antes&&!antes.endsWith("\n")?"\n":""):(antes&&!/\s$/.test(antes)?" ":"");txt.setRangeText(sep+s,i,txt.selectionEnd,"end");txt.focus();up()};
+  txt.oninput=up;up();
+  const t1=n=>n.split("/")[0].trim(),tg=i=>p.tags[i]?t1(p.tags[i].nome):"";const lv=p.tags.some(g=>norm(t1(g.nome))==="leve")?"Leve":tg(0);
+  const valor=()=>({nome:nome.value.trim(),data:data.value,texto:txt.value,rotulo:rot.value,local:loc.value});
+  const f=el("form",{onsubmit:e=>{e.preventDefault();if(novo)p.treinos.push({id:novoId(),...valor()});else Object.assign(t,valor());salvar();d.close();render();aviso("Treino salvo")}},
+    el("h2",{style:"margin-bottom:12px"},novo?"Novo treino":"Editar treino"),el("label",{},"Nome no relógio",nome),
+    el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:10px"},el("label",{},"Data",data),el("label",{},"Rótulo",rot)),el("label",{},"Corrida",loc),
+    el("label",{style:"margin:0"},"Treino",txt),
+    el("div",{className:"chips"},[["Aquecimento",`Aquecimento 1,5km ${lv}`],["Corrida",`Corrida 5km ${lv}`],["Repetição","6 x 1 min Forte, 2 min Trote"],["Desaquecimento",`Desaquecimento 1km ${lv}`]].map(([n,s])=>el("button",{type:"button",onclick:()=>ins(s,true)},"+ "+n)),p.tags.map(g=>el("button",{type:"button",onclick:()=>ins(t1(g.nome))},t1(g.nome)))),
+    pv,el("div",{className:"linha"},el("button",{className:"b p"},"Salvar"),el("button",{type:"button",className:"b",onclick:()=>{const x=valor();if(!x.nome){nome.reportValidity();return}const a=analisar(x.texto);if(a.erro){txt.focus();return}exportar([x])}},"Exportar"),el("button",{type:"button",className:"b",onclick:()=>d.close()},"Cancelar"),
+      !novo&&el("button",{type:"button",className:"b",onclick:()=>{p.treinos.push({id:novoId(),...valor(),nome:valor().nome+" (cópia)"});salvar();d.close();render()}},"Duplicar"),
+      !novo&&el("button",{type:"button",className:"b x",onclick:async()=>{if(await confirmar("Excluir este treino?")){p.treinos=p.treinos.filter(x=>x!==t);sel.delete(t.id);salvar();d.close();render()}}},"Excluir")));
+  d.replaceChildren(f);d.showModal()}
+function importar(){const d=$("dlg"),p=P();let folhas=null,lista=null;
+  const arq=el("input",{type:"file",accept:".csv,.tsv,.txt,.xlsx"}),cola=el("textarea",{placeholder:"Data;Nome;Treino;Rótulo\n10/12/2026;6×1' forte;6 x 1 min Intervalado, 2 min Trote;Qualidade"}),aq=el("input",{type:"checkbox",checked:true}),res=el("div"),ok=el("button",{className:"b p",disabled:true,onclick:()=>{incluir(lista);d.close();filtro="";render();aviso(`${lista.length} treinos importados`)}},"Importar");
+  const ver=()=>{lista=null;if(folhas)for(const f of folhas){lista=tabela(f,p,aq.checked);if(lista?.length)break}
+    ok.disabled=!lista?.length;ok.textContent=lista?.length?`Importar ${lista.length} treinos`:"Importar";
+    if(!folhas){res.replaceChildren();return}
+    if(!lista?.length){res.replaceChildren(el("p",{className:"err"},"Não achei a coluna Treino. A primeira linha precisa ter os títulos, e um deles deve ser Treino."));return}
+    const ruins=lista.filter(t=>analisar(t.texto).erro).length;
+    res.replaceChildren(el("p",{className:ruins?"err":""},ruins?`${ruins} de ${lista.length} treinos precisam de correção. Você pode importar e corrigir depois.`:`Os ${lista.length} treinos foram lidos sem erro.`),
+      el("div",{className:"rol"},lista.map(t=>{const a=analisar(t.texto);return el("div",{className:"treino"},el("div",{style:"flex:1;min-width:0"},el("strong",{},t.nome),el("small",{className:a.erro?"err":""},[dataBr(t.data),a.erro||resumo(a.ok,p)].filter(Boolean).join(", "))))})))};
+  arq.onchange=async()=>{const f=arq.files[0];if(!f)return;try{const b=await f.arrayBuffer();folhas=/\.xlsx$/i.test(f.name)?await lerXlsx(b):[lerCsv(new TextDecoder().decode(b))]}catch(e){folhas=[]}ver()};
+  cola.oninput=()=>{folhas=cola.value.trim()?[lerCsv(cola.value)]:null;ver()};aq.onchange=ver;
+  d.replaceChildren(el("div",{className:"corpo"},el("h2",{},"Importar tabela"),el("p",{className:"nota"},"Use uma linha por treino. A coluna Treino é obrigatória; Data, Nome, Rótulo, km e Local (externa ou interna) são opcionais. Para separar etapas na mesma célula, use quebra de linha ou a barra |."),
+    el("label",{},"Arquivo Excel ou CSV",el("div",{},arq)),el("label",{},"Ou cole as células da planilha",cola),el("label",{className:"linha",style:"font-weight:400;flex-wrap:nowrap"},aq,el("span",{},"Adicionar aquecimento e desaquecimento aos treinos de repetição que não têm")),res,
+    el("div",{className:"linha"},ok,el("button",{className:"b",onclick:()=>d.close()},"Cancelar"),el("button",{className:"b",onclick:()=>baixar(new Blob(["﻿Data;Nome;Treino;Rótulo\r\n10/12/2026;6x1 forte;Aquecimento 1,5km Leve | 6 x 1 min Intervalado, 2 min Trote | Desaquecimento 1km Leve;Qualidade\r\n13/12/2026;Longão 6 km;Corrida 6km Leve;Longão\r\n"],{type:"text/csv"}),"Modelo de treinos.csv")},"Baixar modelo"))));d.showModal()}
+function telaEtiquetas(p){
+  const cinco=el("input",{value:p.cinco,inputMode:"text",style:"max-width:130px",onchange:e=>{const s=seg(e.target.value);if(s>=600&&s<=7200){p.cinco=e.target.value.trim();salvar()}else aviso("Escreva o tempo como 30:00");render()}});
+  return[el("section",{className:"sec"},el("h2",{},"Seu tempo nos 5 km"),el("p",{className:"nota"},"Depois de um reteste, troque este tempo. As etiquetas em % e todos os treinos se ajustam; basta exportar de novo."),cinco),
+  el("section",{className:"sec"},el("h2",{},"Etiquetas de ritmo"),el("p",{className:"nota"},"São as palavras que você usa no treino. Cada uma pode controlar o ritmo (5:50/km, 5:40-6:00/km ou uma % do pace de 5 km) ou a frequência cardíaca (zona ou faixa de bpm). Use / para dar dois nomes à mesma etiqueta."),
+    p.tags.map((g,i)=>{const r=el("small",{});const mostra=()=>{try{const a=alvoTag(g,p);r.className="nota";r.textContent=alvoTxt(a)}catch(e){r.className="err";r.textContent=e.message}};mostra();
+      const z=/^(?:z|zona)\s*([1-5])$/.exec(norm(g.fc)),bpm=!!g.fc&&!z;
+      const campo=g.tipo!=="freq"?el("input",{value:g.alvo,"aria-label":"Ritmo de "+g.nome,placeholder:"sem alvo",oninput:e=>{g.alvo=e.target.value;salvar();mostra()}})
+        :el("div",{style:"display:grid;gap:8px"},el("select",{className:"c","aria-label":"Frequência de "+g.nome,onchange:e=>{g.fc=e.target.value;salvar();render()}},[["","Sem alvo"],["Z1","Zona 1"],["Z2","Zona 2"],["Z3","Zona 3"],["Z4","Zona 4"],["Z5","Zona 5"],["120-150bpm","Faixa de bpm"]].map(([v,n])=>el("option",{value:v,selected:z?v==="Z"+z[1]:bpm?n==="Faixa de bpm":v===""},n))),
+          bpm&&el("input",{value:g.fc.replace(/\s*bpm$/i,""),"aria-label":"Faixa de bpm de "+g.nome,placeholder:"120-150",oninput:e=>{g.fc=(e.target.value.trim()||"?")+"bpm";salvar();mostra()}}));
+      return el("div",{className:"item"},el("div",{style:"display:grid;grid-template-columns:1fr auto;gap:8px"},el("input",{value:g.nome,"aria-label":"Nome da etiqueta",oninput:e=>{g.nome=e.target.value;salvar()}}),el("button",{className:"b x","aria-label":"Excluir "+g.nome,onclick:async()=>{if(await confirmar(`Excluir a etiqueta ${g.nome}?`)){p.tags.splice(i,1);salvar();render()}}},"✕")),
+        el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:start"},el("select",{className:"c","aria-label":"Controle de "+g.nome,onchange:e=>{g.tipo=e.target.value;salvar();render()}},el("option",{value:"ritmo",selected:g.tipo!=="freq"},"Ritmo"),el("option",{value:"freq",selected:g.tipo==="freq"},"Frequência")),campo),
+        el("div",{className:"linha",style:"justify-content:space-between;margin-top:6px"},r,el("label",{className:"linha",style:"margin:0;font-weight:400"},el("input",{type:"checkbox",checked:!!g.rec,onchange:e=>{g.rec=e.target.checked;salvar()}}),"Recuperação")))}),
+    el("p",{style:"margin-top:10px"},el("button",{className:"b",onclick:()=>{p.tags.push({nome:"Nova etiqueta",tipo:"ritmo",alvo:"",fc:"",rec:false});salvar();render()}},"Adicionar etiqueta"))),
+  el("section",{className:"sec"},el("h2",{},"Rótulos"),el("p",{className:"nota"},"Servem para separar e filtrar os treinos por cor. Não vão para o relógio."),
+    p.rotulos.map((r,i)=>el("div",{className:"item linha",style:"flex-wrap:nowrap"},el("input",{type:"color",value:r.cor,"aria-label":"Cor de "+r.nome,onchange:e=>{r.cor=e.target.value;salvar()}}),el("input",{value:r.nome,"aria-label":"Nome do rótulo",oninput:e=>{r.nome=e.target.value;salvar()}}),el("button",{className:"b x","aria-label":"Excluir "+r.nome,onclick:async()=>{if(await confirmar(`Excluir o rótulo ${r.nome}?`)){p.rotulos.splice(i,1);p.treinos.forEach(t=>{if(t.rotulo===r.id)t.rotulo=""});if(filtro===r.id)filtro="";salvar();render()}}},"✕"))),
+    el("p",{style:"margin-top:10px"},el("button",{className:"b",onclick:()=>{p.rotulos.push({id:novoId(),nome:"Novo rótulo",cor:"#5b7a92"});salvar();render()}},"Adicionar rótulo")))]}
+function telaPerfil(p){const arq=el("input",{type:"file",accept:".json,application/json",onchange:async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!valido(d))throw 0;if(await confirmar("Substituir todos os perfis deste aparelho pelos do backup?")){db=migrar(d);if(!db.perfis.some(x=>x.id===db.atual))db.atual=db.perfis[0].id;sel.clear();filtro="";salvar();render();aviso("Backup restaurado")}}catch(x){aviso("Este arquivo não é um backup do Passada.")}}});
+  return[el("section",{className:"sec"},el("h2",{style:"margin-bottom:12px"},"Perfil atual"),el("label",{},"Nome",el("input",{value:p.nome,onchange:e=>{p.nome=e.target.value.trim()||p.nome;salvar();render()}})),
+    el("label",{},"Margem do alerta de pace",el("div",{style:"display:grid;grid-template-columns:110px 1fr;gap:8px;max-width:360px"},
+      el("input",{type:"number","aria-label":"Valor da margem",inputMode:"decimal",step:p.margemTipo==="%"?"0.5":"1",min:0,max:p.margemTipo==="%"?20:60,value:p.margem,onchange:e=>{p.margem=Math.min(p.margemTipo==="%"?20:60,Math.max(0,+e.target.value||0));salvar();render()}}),
+      el("select",{className:"c","aria-label":"Unidade da margem",onchange:e=>{p.margemTipo=e.target.value;p.margem=p.margemTipo==="%"?3:10;salvar();render()}},el("option",{value:"s",selected:p.margemTipo!=="%"},"segundos por km"),el("option",{value:"%",selected:p.margemTipo==="%"},"% do pace")))),
+    el("p",{className:"nota"},`Um alvo de 5:50/km vira um alerta de ${rel(350-margemSeg(p,350))} a ${rel(350+margemSeg(p,350))}. Alvos que já são uma faixa não mudam.`),
+    db.perfis.length>1&&el("button",{className:"b x",onclick:async()=>{if(await confirmar(`Excluir o perfil ${p.nome} e seus ${p.treinos.length} treinos?`)){db.perfis=db.perfis.filter(x=>x!==p);db.atual=db.perfis[0].id;sel.clear();filtro="";salvar();render()}}},"Excluir este perfil")),
+  el("section",{className:"sec"},el("h2",{style:"margin-bottom:12px"},"Novo perfil"),el("form",{className:"linha",onsubmit:e=>{e.preventDefault();const n=e.target.elements.n.value.trim();if(!n)return;const x=perfilNovo(n);db.perfis.push(x);migrar(db);db.atual=x.id;sel.clear();filtro="";salvar();render();aviso(`Perfil ${n} criado`)}},el("input",{name:"n",required:true,placeholder:"Nome","aria-label":"Nome do novo perfil",style:"flex:1"}),el("button",{className:"b p"},"Criar perfil"))),
+  el("section",{className:"sec"},el("h2",{},"Backup"),el("p",{className:"nota"},"Os dados ficam só neste navegador, e o Safari pode apagá-los se você passar dias sem abrir a página. Guarde um backup."),el("button",{className:"b",onclick:()=>baixar(new Blob([JSON.stringify(db)],{type:"application/json"}),"Passada backup.json")},"Baixar backup"),el("label",{style:"margin-top:14px"},"Restaurar backup",el("div",{},arq)))]}
+render();
+</script>
+</body>
+</html>
