@@ -39,7 +39,7 @@ async function baixar(blob,nome){
   const u=URL.createObjectURL(blob),a=el("a",{href:u,download:nome});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}
 async function exportar(lista,local=""){try{const usados=new Set();
   const arqs=lista.sort((a,b)=>(a.data||"").localeCompare(b.data||"")).map(t=>{const dentro=local?local==="interna":t.local==="interna",base=(t.data?t.data+" ":"")+limpo(t.nome)+(dentro?" interna":"");let n=base,i=2;while(usados.has(n))n=base+" "+i++;usados.add(n);
-    return[n+".workout",codificar(t.nome,lerTreino(t.texto,P()),dentro)]});
+    return[n+".workout",codificar(t.nome,lerTreino(t.texto,P()),dentro,undefined,t.kmh??dentro)]});
   const foi=arqs.length===1?await baixar(new Blob([arqs[0][1]],{type:"application/octet-stream"}),arqs[0][0]):await baixar(zipar(arqs),`Treinos ${limpo(P().nome)}.zip`);
   if(foi)aviso(arqs.length===1?"Treino exportado. Abra o arquivo no iPhone.":`${arqs.length} treinos exportados. No app Arquivos, toque no .zip para abrir.`)}catch(e){aviso(e.message)}}
 // Título fixo no topo das janelas de tela cheia, com um botão para fechar sempre à vista
@@ -48,13 +48,15 @@ function editar(t){const p=P(),novo=!t,d=$("dlg"),v=t||{nome:"",data:"",texto:""
   const nome=el("input",{value:v.nome,required:true,maxLength:60,placeholder:"6×1' forte"}),data=el("input",{type:"date",value:v.data}),rot=el("select",{className:"c"},el("option",{value:""},"Sem rótulo"),p.rotulos.map(r=>el("option",{value:r.id,selected:r.id===v.rotulo},r.nome))),
     loc=el("select",{className:"c"},[["externa","Externa (ao ar livre)"],["interna","Interna (esteira)"]].map(([k,n])=>el("option",{value:k,selected:k===(v.local||"externa")},n))),
     txt=el("textarea",{value:v.texto,autocapitalize:"sentences",spellcheck:false,placeholder:"Aquecimento 1,5km Leve\n6 x 1 min Intervalado, 2 min Trote\nDesaquecimento 1km Leve"}),pv=el("div");
-  const up=()=>pv.replaceChildren(previa(txt.value)),ins=(s,linha)=>{const i=txt.selectionStart,antes=txt.value.slice(0,i),sep=linha?(antes&&!antes.endsWith("\n")?"\n":""):(antes&&!/\s$/.test(antes)?" ":"");txt.setRangeText(sep+s,i,txt.selectionEnd,"end");txt.focus();up()};
-  txt.oninput=up;up();
+  // km/h nos nomes: segue o tipo de corrida (marcado na interna) até a pessoa mexer no checkbox
+  let kmhTocado=v.kmh!=null;const kmh=el("input",{type:"checkbox",checked:v.kmh??(v.local==="interna")});
+  const up=()=>pv.replaceChildren(previa(txt.value,kmh.checked)),ins=(s,linha)=>{const i=txt.selectionStart,antes=txt.value.slice(0,i),sep=linha?(antes&&!antes.endsWith("\n")?"\n":""):(antes&&!/\s$/.test(antes)?" ":"");txt.setRangeText(sep+s,i,txt.selectionEnd,"end");txt.focus();up()};
+  txt.oninput=up;kmh.onchange=()=>{kmhTocado=true;up()};loc.onchange=()=>{if(!kmhTocado)kmh.checked=loc.value==="interna";up()};up();
   const t1=n=>n.split("/")[0].trim(),tg=i=>p.tags[i]?t1(p.tags[i].nome):"";const lv=p.tags.some(g=>norm(t1(g.nome))==="leve")?"Leve":tg(0);
-  const valor=()=>({nome:nome.value.trim(),data:data.value,texto:txt.value,rotulo:rot.value,local:loc.value});
+  const valor=()=>({nome:nome.value.trim(),data:data.value,texto:txt.value,rotulo:rot.value,local:loc.value,...(kmhTocado?{kmh:kmh.checked}:{})});
   const f=el("form",{onsubmit:e=>{e.preventDefault();if(novo)p.treinos.push({id:novoId(),...valor()});else Object.assign(t,valor());salvar();d.close();render();aviso("Treino salvo")}},
     topoJanela(novo?"Novo treino":"Editar treino",d),el("label",{},"Nome no relógio",nome),
-    el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:10px"},el("label",{},"Data",data),el("label",{},"Rótulo",rot)),el("label",{},"Corrida",loc),
+    el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:10px"},el("label",{},"Data",data),el("label",{},"Rótulo",rot)),el("label",{},"Corrida",loc),el("label",{className:"linha",style:"font-weight:400;flex-wrap:nowrap"},kmh,el("span",{},"Adicionar km/h aos nomes dos intervalos")),
     el("label",{style:"margin:0"},"Treino",txt),
     el("div",{className:"chips"},[["Aquecimento",`Aquecimento 1,5km ${lv}`],["Corrida",`Corrida 5km ${lv}`],["Repetição","6 x 1 min Forte, 2 min Trote"],["Desaquecimento",`Desaquecimento 1km ${lv}`]].map(([n,s])=>el("button",{type:"button",onclick:()=>ins(s,true)},"+ "+n)),p.tags.map(g=>el("button",{type:"button",onclick:()=>ins(t1(g.nome))},t1(g.nome)))),
     pv,el("div",{className:"linha"},el("button",{className:"b p"},"Salvar"),el("button",{type:"button",className:"b",onclick:()=>{const x=valor();if(!x.nome){nome.reportValidity();return}const a=analisar(x.texto);if(a.erro){txt.focus();return}exportar([x])}},"Exportar"),el("button",{type:"button",className:"b",onclick:()=>d.close()},"Cancelar"),

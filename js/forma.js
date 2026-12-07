@@ -1,6 +1,7 @@
 import{el,rel,nbr}from"./util.js";
 import{P,ritmo5}from"./dados.js";
 import{analisar,alvoTxt}from"./leitura.js";
+import{nomePasso}from"./workout.js";
 
 /* ---------- desenho do treino ---------- */
 function medir(r,p){const r5=ritmo5(p),out=[];
@@ -13,11 +14,11 @@ function forma(r,p){const m=medir(r,p),tot=m.reduce((s,x)=>s+x.t,0),ns="http://w
   for(const s of m){const w=s.t/tot*1000,h=[12,24,33,42,51,60][s.n],e=document.createElementNS(ns,"rect");e.setAttribute("x",x);e.setAttribute("y",60-h);e.setAttribute("width",Math.max(1,w-3));e.setAttribute("height",h);e.style.fill=`var(--i${s.n})`;svg.append(e);x+=w}return svg}
 const resumo=(r,p)=>{const m=medir(r,p);return`cerca de ${nbr(Math.round(m.reduce((s,x)=>s+x.km,0)*10)/10)} km, ${Math.round(m.reduce((s,x)=>s+x.t,0)/60)} min`};
 const durTxt=d=>d.t==="livre"?"livre":d.t==="tempo"?rel(d.v):`${nbr(d.v)} ${d.t}`;
-function previa(txt){const a=analisar(txt),b=el("div",{className:"previa"});if(a.erro){b.append(el("span",{className:txt.trim()?"err":"nota"},txt.trim()?a.erro:"A prévia aparece aqui enquanto você escreve."));return b}
+function previa(txt,comKmh=false){const a=analisar(txt),b=el("div",{className:"previa"});if(a.erro){b.append(el("span",{className:txt.trim()?"err":"nota"},txt.trim()?a.erro:"A prévia aparece aqui enquanto você escreve."));return b}
   const li=(n,s,c)=>el("li",{className:c||""},el("span",{},`${n} ${durTxt(s.dur)}`),el("span",{},alvoTxt(s.alvo))),ol=el("ol");
-  if(a.ok.aq)ol.append(li("Aquecimento",a.ok.aq));
-  a.ok.blocos.forEach(k=>{if(k.vezes>1)ol.append(el("li",{},el("strong",{},`Repetir ${k.vezes} vezes`)));k.passos.forEach(s=>ol.append(li(s.nome||(s.rec?"Recuperação":"Corrida"),s,k.vezes>1?"in":"")))});
-  if(a.ok.des)ol.append(li("Desaquecimento",a.ok.des));
+  if(a.ok.aq)ol.append(li(nomePasso(a.ok.aq,"aq",comKmh)||"Aquecimento",a.ok.aq));
+  a.ok.blocos.forEach(k=>{if(k.vezes>1)ol.append(el("li",{},el("strong",{},`Repetir ${k.vezes} vezes`)));k.passos.forEach(s=>ol.append(li(nomePasso(s,"",comKmh)||(s.rec?"Recuperação":"Corrida"),s,k.vezes>1?"in":"")))});
+  if(a.ok.des)ol.append(li(nomePasso(a.ok.des,"des",comKmh)||"Desaquecimento",a.ok.des));
   b.append(el("strong",{},resumo(a.ok,P())),forma(a.ok,P()),ol);return b}
 
 export{forma,resumo,previa};

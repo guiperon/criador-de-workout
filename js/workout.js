@@ -14,14 +14,23 @@ function alerta(a,atual){
   const v=x=>[...msg(1,qtd(1,1000/x)),...msg(2,qtd(1,1))];
   return a.a===a.b?[...num(1,atual?2:1),...num(2,1),...msg(4,msg(1,v(a.a)))]
     :[...num(1,atual?2:1),...num(2,2),...msg(4,msg(2,[...msg(1,v(a.b)),...msg(2,v(a.a))]))]}
-// campo 3 do passo = nome mostrado no relógio (o nome da etiqueta). Aquecimento e desaquecimento
-// ficam sem nome, para o relógio mostrar os rótulos dele.
-const passoPb=(s,atual,comNome)=>[...msg(1,meta(s.dur)),...(s.alvo?msg(2,alerta(s.alvo,atual)):[]),...(comNome&&s.nome?str(3,s.nome):[])];
+// Velocidade do alvo de pace, para ajustar a esteira, com uma casa decimal. Numa faixa a ordem
+// se inverte: o pace mais lento (a.b) dá a menor velocidade. 5:40–6:00/km = 10,0–10,6 km/h.
+const vel=s=>(3600/s).toFixed(1).replace(".",",");
+const kmh=a=>{if(a?.t!=="pace")return"";const lo=vel(a.b),hi=vel(a.a);return(lo===hi?lo:`${lo}–${hi}`)+" km/h"};
+// Nome do passo no relógio. Nos blocos, é o nome da etiqueta; aquecimento e desaquecimento ficam
+// sem nome (o relógio mostra os rótulos dele), a não ser que a velocidade em km/h seja pedida.
+// tipo: "aq", "des" ou "" para os passos dos blocos.
+function nomePasso(s,tipo,comKmh){const v=comKmh?kmh(s.alvo):"";
+  const base=tipo==="aq"?(v&&"Aquecimento"):tipo==="des"?(v&&"Desaquecimento"):s.nome;
+  return[base,v].filter(Boolean).join(" ").slice(0,60)}
+// campo 3 do passo = nome mostrado no relógio
+const passoPb=(s,atual,nome)=>[...msg(1,meta(s.dur)),...(s.alvo?msg(2,alerta(s.alvo,atual)):[]),...(nome?str(3,nome):[])];
 // local: 2 = interna, 3 = externa (HKWorkoutSessionLocationType)
-function codificar(nome,r,interna=false,uuid=novoId()){
-  const w=[...num(1,37),...num(2,interna?2:3),...str(3,nome),...(r.aq?msg(4,passoPb(r.aq)):[]),
-    ...r.blocos.flatMap(b=>msg(5,[...b.passos.flatMap(s=>msg(1,[...num(1,s.rec?2:1),...msg(2,passoPb(s,b.vezes>1,true))])),...num(2,b.vezes)])),
-    ...(r.des?msg(6,passoPb(r.des)):[])];
+function codificar(nome,r,interna=false,uuid=novoId(),comKmh=false){
+  const w=[...num(1,37),...num(2,interna?2:3),...str(3,nome),...(r.aq?msg(4,passoPb(r.aq,false,nomePasso(r.aq,"aq",comKmh))):[]),
+    ...r.blocos.flatMap(b=>msg(5,[...b.passos.flatMap(s=>msg(1,[...num(1,s.rec?2:1),...msg(2,passoPb(s,b.vezes>1,nomePasso(s,"",comKmh)))])),...num(2,b.vezes)])),
+    ...(r.des?msg(6,passoPb(r.des,false,nomePasso(r.des,"des",comKmh))):[])];
   return new Uint8Array([...str(9,uuid.toUpperCase()),...msg(11,w),...num(1000,1),...num(1002,5)])}
 
-export{codificar};
+export{codificar,nomePasso};
