@@ -35,7 +35,11 @@ input[type=color]{width:44px;height:44px;border:0;background:none;padding:0;flex
 dialog{border:0;padding:0;width:min(680px,100vw);max-width:100vw;max-height:100dvh;background:var(--fundo);color:var(--tinta);border-radius:10px}
 dialog::backdrop{background:rgba(8,25,38,.6)}
 dialog form,dialog .corpo{padding:18px 16px}
-@media(max-width:640px){dialog{height:100dvh;border-radius:0;margin:0}}
+@media(max-width:640px){dialog{height:100dvh;border-radius:0;margin:0}
+  dialog form,dialog .corpo{padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
+.topo-janela{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;background:var(--fundo);margin:-18px -16px 12px;padding:calc(10px + env(safe-area-inset-top)) 8px 6px 16px;border-bottom:1px solid var(--linha)}
+.topo-janela h2{flex:1;margin:0}
+.fechar{border:0;background:none;color:var(--tinta);font-size:22px;min-width:44px;min-height:44px;border-radius:6px;cursor:pointer}
 textarea{font-size:18px;line-height:1.45;min-height:130px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
 .chips button{border:1px solid var(--linha);background:var(--papel);border-radius:6px;padding:7px 10px;min-height:40px}

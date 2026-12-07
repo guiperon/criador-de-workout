@@ -42,6 +42,8 @@ async function exportar(lista,local=""){try{const usados=new Set();
     return[n+".workout",codificar(t.nome,lerTreino(t.texto,P()),dentro)]});
   const foi=arqs.length===1?await baixar(new Blob([arqs[0][1]],{type:"application/octet-stream"}),arqs[0][0]):await baixar(zipar(arqs),`Treinos ${limpo(P().nome)}.zip`);
   if(foi)aviso(arqs.length===1?"Treino exportado. Abra o arquivo no iPhone.":`${arqs.length} treinos exportados. No app Arquivos, toque no .zip para abrir.`)}catch(e){aviso(e.message)}}
+// Título fixo no topo das janelas de tela cheia, com um botão para fechar sempre à vista
+const topoJanela=(titulo,d)=>el("div",{className:"topo-janela"},el("h2",{},titulo),el("button",{type:"button",className:"fechar","aria-label":"Fechar",onclick:()=>d.close()},"✕"));
 function editar(t){const p=P(),novo=!t,d=$("dlg"),v=t||{nome:"",data:"",texto:"",rotulo:""};
   const nome=el("input",{value:v.nome,required:true,maxLength:60,placeholder:"6×1' forte"}),data=el("input",{type:"date",value:v.data}),rot=el("select",{className:"c"},el("option",{value:""},"Sem rótulo"),p.rotulos.map(r=>el("option",{value:r.id,selected:r.id===v.rotulo},r.nome))),
     loc=el("select",{className:"c"},[["externa","Externa (ao ar livre)"],["interna","Interna (esteira)"]].map(([k,n])=>el("option",{value:k,selected:k===(v.local||"externa")},n))),
@@ -51,7 +53,7 @@ function editar(t){const p=P(),novo=!t,d=$("dlg"),v=t||{nome:"",data:"",texto:""
   const t1=n=>n.split("/")[0].trim(),tg=i=>p.tags[i]?t1(p.tags[i].nome):"";const lv=p.tags.some(g=>norm(t1(g.nome))==="leve")?"Leve":tg(0);
   const valor=()=>({nome:nome.value.trim(),data:data.value,texto:txt.value,rotulo:rot.value,local:loc.value});
   const f=el("form",{onsubmit:e=>{e.preventDefault();if(novo)p.treinos.push({id:novoId(),...valor()});else Object.assign(t,valor());salvar();d.close();render();aviso("Treino salvo")}},
-    el("h2",{style:"margin-bottom:12px"},novo?"Novo treino":"Editar treino"),el("label",{},"Nome no relógio",nome),
+    topoJanela(novo?"Novo treino":"Editar treino",d),el("label",{},"Nome no relógio",nome),
     el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:10px"},el("label",{},"Data",data),el("label",{},"Rótulo",rot)),el("label",{},"Corrida",loc),
     el("label",{style:"margin:0"},"Treino",txt),
     el("div",{className:"chips"},[["Aquecimento",`Aquecimento 1,5km ${lv}`],["Corrida",`Corrida 5km ${lv}`],["Repetição","6 x 1 min Forte, 2 min Trote"],["Desaquecimento",`Desaquecimento 1km ${lv}`]].map(([n,s])=>el("button",{type:"button",onclick:()=>ins(s,true)},"+ "+n)),p.tags.map(g=>el("button",{type:"button",onclick:()=>ins(t1(g.nome))},t1(g.nome)))),
@@ -70,7 +72,7 @@ function importar(){const d=$("dlg"),p=P();let folhas=null,lista=null;
       el("div",{className:"rol"},lista.map(t=>{const a=analisar(t.texto);return el("div",{className:"treino"},el("div",{style:"flex:1;min-width:0"},el("strong",{},t.nome),el("small",{className:a.erro?"err":""},[dataBr(t.data),a.erro||resumo(a.ok,p)].filter(Boolean).join(", "))))})))};
   arq.onchange=async()=>{const f=arq.files[0];if(!f)return;try{const b=await f.arrayBuffer();folhas=/\.xlsx$/i.test(f.name)?await lerXlsx(b):[lerCsv(new TextDecoder().decode(b))]}catch(e){folhas=[]}ver()};
   cola.oninput=()=>{folhas=cola.value.trim()?[lerCsv(cola.value)]:null;ver()};aq.onchange=ver;
-  d.replaceChildren(el("div",{className:"corpo"},el("h2",{},"Importar tabela"),el("p",{className:"nota"},"Use uma linha por treino. A coluna Treino é obrigatória; Data, Nome, Rótulo, km e Local (externa ou interna) são opcionais. Para separar etapas na mesma célula, use quebra de linha ou a barra |."),
+  d.replaceChildren(el("div",{className:"corpo"},topoJanela("Importar tabela",d),el("p",{className:"nota"},"Use uma linha por treino. A coluna Treino é obrigatória; Data, Nome, Rótulo, km e Local (externa ou interna) são opcionais. Para separar etapas na mesma célula, use quebra de linha ou a barra |."),
     el("label",{},"Arquivo Excel ou CSV",el("div",{},arq)),el("label",{},"Ou cole as células da planilha",cola),el("label",{className:"linha",style:"font-weight:400;flex-wrap:nowrap"},aq,el("span",{},"Adicionar aquecimento e desaquecimento aos treinos de repetição que não têm")),res,
     el("div",{className:"linha"},ok,el("button",{className:"b",onclick:()=>d.close()},"Cancelar"),el("button",{className:"b",onclick:()=>baixar(new Blob(["﻿Data;Nome;Treino;Rótulo\r\n10/12/2026;6x1 forte;Aquecimento 1,5km Leve | 6 x 1 min Intervalado, 2 min Trote | Desaquecimento 1km Leve;Qualidade\r\n13/12/2026;Longão 6 km;Corrida 6km Leve;Longão\r\n"],{type:"text/csv"}),"Modelo de treinos.csv")},"Baixar modelo"))));d.showModal()}
 function telaEtiquetas(p){
