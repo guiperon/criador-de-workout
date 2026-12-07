@@ -133,3 +133,27 @@ test("nome com acento é gravado em UTF-8", () => {
   const { w } = gerar("4 x 400m Rápido, 200m Trote");
   assert.equal(txt(passos(blocos(w)[0])[0].passo, 3), "Rápido");
 });
+
+test("com km/h, os passos com pace levam a velocidade no nome", () => {
+  const p = perfil();
+  const r = lerTreino("Aquecimento 1,5km @ 7:30/km\n6 x 1 min @ 5:40-6:00/km, 2 min Trote\n3 x 2 min Forte, 1 min Trote\nCorrida 10 min @ Z2\nDesaquecimento 1km Leve", p);
+  const w = msg(dec(codificar("T", r, true, UUID, true)), 11);
+  const [rep, forte, fc] = blocos(w);
+  assert.equal(txt(dec(um(w, 4)), 3), "Aquecimento 7,8–8,2 km/h", "7:30 com margem de 10 s = 7:20–7:40/km");
+  assert.deepEqual(passos(rep).map(x => x.passo[3] && txt(x.passo, 3)), ["10,0–10,6 km/h", "Trote"], "sem etiqueta: só a velocidade; recuperação sem alvo: só o nome");
+  assert.match(txt(passos(forte)[0].passo, 3), /^Forte \d+,\d–\d+,\d km\/h$/);
+  assert.equal(passos(fc)[0].passo[3], undefined, "alerta de FC não tem velocidade");
+  assert.match(txt(dec(um(w, 6)), 3), /^Desaquecimento \d+,\d–\d+,\d km\/h$/);
+});
+
+test("pace sem margem vira um valor só em km/h", () => {
+  const r = lerTreino("Corrida 2km @ 5:00/km", perfil({ margem: 0 }));
+  const w = msg(dec(codificar("T", r, true, UUID, true)), 11);
+  assert.equal(txt(passos(blocos(w)[0])[0].passo, 3), "12,0 km/h");
+});
+
+test("sem km/h, o arquivo fica igual ao de antes", () => {
+  const p = perfil(), r = lerTreino("Aquecimento 1,5km Leve\n6 x 1 min Intervalado, 2 min Trote\nDesaquecimento 1km Leve", p);
+  assert.deepEqual(codificar("T", r, true, UUID), codificar("T", r, true, UUID, false));
+  assert.equal(dec(um(msg(dec(codificar("T", r, true, UUID)), 11), 4))[3], undefined);
+});

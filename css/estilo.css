@@ -44,7 +44,7 @@ textarea{font-size:18px;line-height:1.45;min-height:130px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
 .chips button{border:1px solid var(--linha);background:var(--papel);border-radius:6px;padding:7px 10px;min-height:40px}
 .previa{background:var(--papel);padding:12px;margin-bottom:14px}.previa ol{margin:8px 0 0;padding:0;list-style:none}
-.previa li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--linha)}.previa li.in{padding-left:18px}
+.previa li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--linha)}.previa li>span:last-child{white-space:nowrap}.previa li.in{padding-left:18px}
 .item{background:var(--papel);padding:10px;margin-bottom:3px}
 .item .g{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
 .sec{margin-bottom:30px}
