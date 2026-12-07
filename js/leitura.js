@@ -28,13 +28,13 @@ function lerPasso(s,p){const orig=s;s=s.trim().replace(/^\(|\)$/g,"").trim();let
   if(!lerDur(s)){if(m=/^(run|corrida|correr|reteste|prova|longao|tiro)[:\s]+/.exec(s))s=s.slice(m[0].length);
     else if(m=/^(\S+)\s+/.exec(s)){if(REC.test(m[1])){rec=true;s=s.slice(m[0].length)}else if(acharTag(m[1],p))s=s.slice(m[0].length)+" "+m[1]}}
   const d=lerDur(s);if(!d)throw Error(`Falta a duração em "${orig.trim()}". Exemplos: 5km, 400m, 3 min, 1:30`);
-  let[tag,...at]=d[1].split("@");tag=tag.trim().replace(/^(de|em|a)\s+/,"");let alvo=null,nomeado=false;
+  let[tag,...at]=d[1].split("@");tag=tag.trim().replace(/^(de|em|a)\s+/,"");let alvo=null,nomeado=false,nome="";
   if(tag){const g=acharTag(tag,p);
-    if(g){alvo=alvoTag(g,p);rec=rec||!!g.rec;nomeado=true}
+    if(g){alvo=alvoTag(g,p);rec=rec||!!g.rec;nomeado=true;nome=g.nome.split("/")[0].trim().slice(0,40)}
     else if(REC.test(tag))rec=true;
     else{try{alvo=lerAlvo(tag,p)}catch(e){throw Error(`Não conheço o ritmo "${tag}". Crie uma etiqueta com esse nome ou use @ 5:50/km`)}}}
   if(at.length)alvo=lerAlvo(at.join("@"),p);
-  return{dur:d[0],alvo,rec,nomeado}}
+  return{dur:d[0],alvo,rec,nomeado,nome}}
 function lerTreino(txt,p){const r={aq:null,blocos:[],des:null};
   const ls=String(txt).split(/[\n;|]/).map(l=>l.replace(/#.*/,"").trim()).filter(Boolean);
   ls.forEach((bruta,i)=>{let l=norm(bruta).replace(/[’′‘]/g,"'").replace(/[”″“]/g,'"').replace(/''/g,'"').replace(/(\d),(\d)/g,"$1.$2"),m;

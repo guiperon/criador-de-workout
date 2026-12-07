@@ -16,7 +16,7 @@ const durTxt=d=>d.t==="livre"?"livre":d.t==="tempo"?rel(d.v):`${nbr(d.v)} ${d.t}
 function previa(txt){const a=analisar(txt),b=el("div",{className:"previa"});if(a.erro){b.append(el("span",{className:txt.trim()?"err":"nota"},txt.trim()?a.erro:"A prévia aparece aqui enquanto você escreve."));return b}
   const li=(n,s,c)=>el("li",{className:c||""},el("span",{},`${n} ${durTxt(s.dur)}`),el("span",{},alvoTxt(s.alvo))),ol=el("ol");
   if(a.ok.aq)ol.append(li("Aquecimento",a.ok.aq));
-  a.ok.blocos.forEach(k=>{if(k.vezes>1)ol.append(el("li",{},el("strong",{},`Repetir ${k.vezes} vezes`)));k.passos.forEach(s=>ol.append(li(s.rec?"Recuperação":"Corrida",s,k.vezes>1?"in":"")))});
+  a.ok.blocos.forEach(k=>{if(k.vezes>1)ol.append(el("li",{},el("strong",{},`Repetir ${k.vezes} vezes`)));k.passos.forEach(s=>ol.append(li(s.nome||(s.rec?"Recuperação":"Corrida"),s,k.vezes>1?"in":"")))});
   if(a.ok.des)ol.append(li("Desaquecimento",a.ok.des));
   b.append(el("strong",{},resumo(a.ok,P())),forma(a.ok,P()),ol);return b}
 

@@ -118,3 +118,18 @@ test("recuperação sem alvo não leva alerta", () => {
   const b = blocos(gerar("6 x 1 min Intervalado, 2 min Trote").w)[0];
   assert.equal(passos(b)[1].passo[2], undefined);
 });
+
+test("cada passo leva o nome da etiqueta (campo 3), como no WorkoutKit", () => {
+  const { w } = gerar("Aquecimento 1,5km Leve\n6 x 1 min Intervalado, 2 min Trote\nCorrida 3km R10\nCorrida 2km @ 5:00/km\nDesaquecimento 1km Leve");
+  const [rep, r10, semEtiqueta] = blocos(w);
+  assert.deepEqual(passos(rep).map(x => txt(x.passo, 3)), ["Intervalado", "Trote"], "usa o primeiro nome de \"Trote / float\"");
+  assert.equal(txt(passos(r10)[0].passo, 3), "R10");
+  assert.equal(passos(semEtiqueta)[0].passo[3], undefined, "alvo escrito à mão: sem nome");
+  assert.equal(dec(um(w, 4))[3], undefined, "aquecimento sem nome");
+  assert.equal(dec(um(w, 6))[3], undefined, "desaquecimento sem nome");
+});
+
+test("nome com acento é gravado em UTF-8", () => {
+  const { w } = gerar("4 x 400m Rápido, 200m Trote");
+  assert.equal(txt(passos(blocos(w)[0])[0].passo, 3), "Rápido");
+});
