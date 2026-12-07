@@ -72,4 +72,8 @@ Os testes em `tests/workout.test.mjs` descrevem cada campo.
 Situação no aparelho:
 
 - Corrida externa com alerta de pace: testada no iPhone e funcionando.
-- Corrida interna, alerta de zona de FC e alerta de faixa de bpm: seguem o formato da Apple, mas ainda não foram importados num iPhone.
+- Corrida interna: testada no iPhone e no Apple Watch. Importa, aparece como corrida interna e os passos vêm na ordem certa.
+- Faltam apenas os alertas, que seguem o formato da Apple mas ainda não foram conferidos durante uma corrida:
+  - alerta de pace na corrida interna;
+  - alerta de zona de frequência cardíaca;
+  - alerta de faixa de bpm.
