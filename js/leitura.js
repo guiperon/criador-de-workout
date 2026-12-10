@@ -36,7 +36,7 @@ function lerPasso(s,p){const orig=s;s=s.trim().replace(/^\(|\)$/g,"").trim();let
   if(at.length)alvo=lerAlvo(at.join("@"),p);
   return{dur:d[0],alvo,rec,nomeado,nome}}
 function lerTreino(txt,p){const r={aq:null,blocos:[],des:null};
-  const ls=String(txt).split(/[\n;|]/).map(l=>l.replace(/#.*/,"").trim()).filter(Boolean);
+  const ls=String(txt).split("\n").map(l=>l.replace(/#.*/,"")).join("\n").split(/[\n;|]/).map(l=>l.trim()).filter(Boolean);
   ls.forEach((bruta,i)=>{let l=norm(bruta).replace(/[’′‘]/g,"'").replace(/[”″“]/g,'"').replace(/''/g,'"').replace(/(\d),(\d)/g,"$1.$2"),m;
     if(m=/^(aquecimento|aquecer|warm ?up)[:\s]+(.+)/.exec(l)){if(i)throw Error("O aquecimento precisa ser a primeira linha");r.aq=lerPasso(m[2],p);return}
     if(m=/^(desaquecimento|desaquecer|cool ?down)[:\s]+(.+)/.exec(l)){if(i!==ls.length-1)throw Error("O desaquecimento precisa ser a última linha");r.des=lerPasso(m[2],p);return}
