@@ -4,6 +4,7 @@ import{alvoTag,alvoTxt,analisar,lerTreino}from"./leitura.js";
 import{codificar}from"./workout.js";
 import{zipar,lerXlsx,lerCsv,tabela,incluir}from"./arquivos.js";
 import{plano10}from"./plano.js";
+import{exemplos}from"./exemplos.js";
 import*as nuvem from"./nuvem.js";
 import{SUPABASE_URL,SUPABASE_CHAVE}from"./config.js";
 import{forma,resumo,previa}from"./forma.js";
@@ -16,8 +17,8 @@ function render(){const p=P();
   $("main").replaceChildren(...{Treinos:telaTreinos,Etiquetas:telaEtiquetas,Perfil:telaPerfil}[aba](p));barra()}
 $("perfil").onchange=e=>{db.atual=e.target.value;sel.clear();filtro="";salvar();render()};
 function visiveis(p){return p.treinos.filter(t=>!filtro||t.rotulo===filtro).sort((a,b)=>(a.data||"9999").localeCompare(b.data||"9999"))}
-function telaTreinos(p){const out=[el("div",{className:"linha"},el("button",{className:"b p",onclick:()=>editar()},"Novo treino"),el("button",{className:"b",onclick:importar},"Importar tabela"))];
-  if(!p.treinos.length)return[...out,el("div",{style:"margin-top:28px"},el("h2",{},"Nenhum treino ainda"),el("p",{className:"nota"},"Escreva um treino, importe uma tabela ou comece pelo plano de 10 km: 20 semanas, de 08/12/2026 a 25/04/2027."),el("button",{className:"b",onclick:()=>{incluir(plano10());render();aviso("60 treinos adicionados")}},"Adicionar plano de 10 km"))];
+function telaTreinos(p){const out=[el("div",{className:"linha"},el("button",{className:"b p",onclick:()=>editar()},"Novo treino"),el("button",{className:"b",onclick:importar},"Importar tabela"),el("button",{className:"b",onclick:()=>{const n=exemplos().length;incluir(exemplos());filtro="";render();aviso(`${n} treinos de exemplo adicionados`)}},"Adicionar exemplos"))];
+  if(!p.treinos.length)return[...out,el("div",{style:"margin-top:28px"},el("h2",{},"Nenhum treino ainda"),el("p",{className:"nota"},"Escreva um treino, importe uma tabela, veja os exemplos comentados ou comece pelo plano de 10 km: 20 semanas, de 08/12/2026 a 25/04/2027."),el("button",{className:"b",onclick:()=>{incluir(plano10());render();aviso("60 treinos adicionados")}},"Adicionar plano de 10 km"))];
   out.push(el("div",{className:"filtros"},[{id:"",nome:"Todos"},...p.rotulos.filter(r=>p.treinos.some(t=>t.rotulo===r.id))].map(r=>el("button",{"aria-pressed":String(filtro===r.id),onclick:()=>{filtro=r.id;sel.clear();render()}},r.nome))));
   const vis=visiveis(p),bons=vis.filter(t=>analisar(t.texto).ok);
   out.push(el("p",{},el("button",{className:"b",onclick:()=>{const todos=bons.every(t=>sel.has(t.id));sel.clear();if(!todos)bons.forEach(t=>sel.add(t.id));render()}},bons.length&&bons.every(t=>sel.has(t.id))?"Limpar seleção":"Selecionar todos")));

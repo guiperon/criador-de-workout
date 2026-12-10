@@ -157,3 +157,18 @@ test("sem km/h, o arquivo fica igual ao de antes", () => {
   assert.deepEqual(codificar("T", r, true, UUID), codificar("T", r, true, UUID, false));
   assert.equal(dec(um(msg(dec(codificar("T", r, true, UUID)), 11), 4))[3], undefined);
 });
+
+test("os treinos de exemplo são lidos sem erro com as etiquetas padrão", async () => {
+  const { exemplos } = await import("../js/exemplos.js");
+  const lista = exemplos();
+  assert.ok(lista.length >= 5);
+  for (const e of lista) {
+    assert.ok(e.texto.includes("#"), `${e.nome} tem comentários`);
+    assert.doesNotThrow(() => codificar(e.nome, lerTreino(e.texto, perfil()), e.local === "interna"), e.nome);
+  }
+});
+
+test("comentário pode conter ; e | sem virar passo", () => {
+  const r = lerTreino("# aquecer; depois | tiros\nCorrida 5km Leve # fim; ok | sim", perfil());
+  assert.equal(r.blocos.length, 1);
+});
