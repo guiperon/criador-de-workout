@@ -12,7 +12,15 @@ const MARCAS=/[̀-ͯ]/g;
 const simples=s=>[...s].map(c=>{const x=c.normalize("NFD").replace(MARCAS,"").toLowerCase();return x.length===1?x:c}).join("");
 const letra=c=>!!c&&/[\p{L}\p{N}]/u.test(c);
 
-// Divide o texto em trechos [tipo, texto]: "comentario", "etiqueta" ou "" (o resto).
+// Alvos de pace: "@ 5:50", "@ 5:40-6:00/km", "@ 90%", "@ 95-100%" e qualquer "5:30/km" solto.
+// Frequência cardíaca (@ Z2, @ 120-150bpm) e durações (1:30) não entram.
+const PACE=[/@\s*\d{1,2}:\d\d(?:\s*[-–—]\s*\d{1,2}:\d\d)?(?:\s*\/\s*km)?(?![\p{L}\d])/uyi,
+  /@\s*\d+(?:[.,]\d+)?\s*%?(?:\s*[-–—]\s*\d+(?:[.,]\d+)?)?\s*%/uy,
+  /\d{1,2}:\d\d(?:\s*[-–—]\s*\d{1,2}:\d\d)?\s*\/\s*km(?![\p{L}\d])/uyi];
+const pace=(s,pos)=>{if(/[\p{L}\p{N}:]/u.test(s[pos-1]||""))return null;
+  for(const r of PACE){r.lastIndex=pos;const m=r.exec(s);if(m)return m[0]}return null};
+
+// Divide o texto em trechos [tipo, texto]: "comentario", "etiqueta", "pace" ou "" (o resto).
 // tags = as etiquetas do perfil; cada nome separado por / vale como etiqueta.
 function marcar(texto,tags){
   const nomes=[...new Set(tags.flatMap(g=>g.nome.split("/").map(n=>simples(n.trim().replace(/\s+/g," ")))).filter(Boolean))]
@@ -23,6 +31,7 @@ function marcar(texto,tags){
     const h=linha.indexOf("#"),cod=h<0?linha:linha.slice(0,h),low=simples(cod);
     let pos=0;
     while(pos<cod.length){
+      const pc=pace(cod,pos);if(pc){add("pace",pc);pos+=pc.length;continue}
       let achou=null;
       if(!letra(cod[pos-1])&&letra(cod[pos]))
         for(const n of nomes)if(low.startsWith(n,pos)&&!letra(cod[pos+n.length])){achou=n;break}
