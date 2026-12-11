@@ -32,3 +32,13 @@ test("só palavra inteira: 'Levemente' e 'Trotes' não são etiquetas", () => {
 test("etiqueta dentro de comentário fica como comentário", () => {
   assert.deepEqual(so("# Leve e Forte", "etiqueta"), []);
 });
+
+test("pace em destaque: @ com mm:ss, faixa, /km e %", () => {
+  const t = "Aquecimento 1,5km @ 6:30/km\n5 x 1km @ 5:00-5:15/km, 2 min Trote\nCorrida 2km @5:30\nCorrida 3km @ 90%\nCorrida 1km @ 95-100%\nCorrida 2km 4:50/km";
+  assert.deepEqual(so(t, "pace"), ["@ 6:30/km", "@ 5:00-5:15/km", "@5:30", "@ 90%", "@ 95-100%", "4:50/km"]);
+});
+
+test("frequência cardíaca, durações e comentários não são pace", () => {
+  const t = "Corrida 30 min @ Z2\n4 x 3 min @ 150-165bpm, 2 min Trote\nCorrida 1:30:00 Leve\nCorrida 1:30 Leve # @ 5:00/km";
+  assert.deepEqual(so(t, "pace"), []);
+});
