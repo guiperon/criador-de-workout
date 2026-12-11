@@ -1,6 +1,6 @@
 :root{--pista:#174a6b;--pista2:#1f6390;--fundo:#e9eff3;--papel:#fff;--tinta:#132b3c;--suave:#55697a;--linha:#c9d5de;--erro:#b3261e;--acao:#174a6b;--acaotxt:#fff;
---i0:#a9b8c4;--i1:#6fb3d2;--i2:#49a37e;--i3:#d9a521;--i4:#e0712c;--i5:#c8324a;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--fundo:#0e2231;--papel:#173247;--tinta:#eaf2f7;--suave:#a5bac9;--linha:#2d4e66;--erro:#ff9c92;--acao:#8fd0f2;--acaotxt:#0b2537;color-scheme:dark}}
+--etq:#1f6390;--etqfundo:rgba(31,99,144,.12);--i0:#a9b8c4;--i1:#6fb3d2;--i2:#49a37e;--i3:#d9a521;--i4:#e0712c;--i5:#c8324a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--fundo:#0e2231;--papel:#173247;--tinta:#eaf2f7;--suave:#a5bac9;--linha:#2d4e66;--erro:#ff9c92;--acao:#8fd0f2;--acaotxt:#0b2537;--etq:#8fd0f2;--etqfundo:rgba(143,208,242,.16);color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fundo);color:var(--tinta);font:400 17px/1.4 "Barlow Semi Condensed",-apple-system,system-ui,sans-serif;padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -41,6 +41,15 @@ dialog form,dialog .corpo{padding:18px 16px}
 .topo-janela h2{flex:1;margin:0}
 .fechar{border:0;background:none;color:var(--tinta);font-size:22px;min-width:44px;min-height:44px;border-radius:6px;cursor:pointer}
 textarea{font-size:18px;line-height:1.45;min-height:130px;resize:vertical}
+/* editor com cores (js/realce.js): o texto colorido fica atrás do textarea, que tem texto transparente.
+   As duas camadas precisam da mesma fonte, espaçamento e quebra de linha. */
+.editor-cores{position:relative;background:var(--papel);border-radius:6px}
+.editor-cores textarea{position:relative;display:block;margin:0;background:transparent;color:transparent;caret-color:var(--tinta);overflow:hidden;resize:none;white-space:pre-wrap;overflow-wrap:break-word}
+.editor-cores textarea::placeholder{color:var(--suave)}
+.editor-cores textarea::selection{color:transparent;background:rgba(217,165,33,.35)}
+.realce{position:absolute;inset:0;margin:0;padding:10px;border:1px solid transparent;font:inherit;font-size:18px;line-height:1.45;color:var(--tinta);white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;pointer-events:none}
+.realce .comentario{color:var(--suave)}
+.realce .etiqueta{color:var(--etq);background:var(--etqfundo);border-radius:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
 .chips button{border:1px solid var(--linha);background:var(--papel);border-radius:6px;padding:7px 10px;min-height:40px}
 .previa{background:var(--papel);padding:12px;margin-bottom:14px}.previa ol{margin:8px 0 0;padding:0;list-style:none}

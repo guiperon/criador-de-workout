@@ -5,6 +5,7 @@ import{codificar}from"./workout.js";
 import{zipar,lerXlsx,lerCsv,tabela,incluir}from"./arquivos.js";
 import{plano10}from"./plano.js";
 import{exemplos}from"./exemplos.js";
+import{editorColorido}from"./realce.js";
 import*as nuvem from"./nuvem.js";
 import{SUPABASE_URL,SUPABASE_CHAVE}from"./config.js";
 import{forma,resumo,previa}from"./forma.js";
@@ -51,14 +52,14 @@ function editar(t){const p=P(),novo=!t,d=$("dlg"),v=t||{nome:"",data:"",texto:""
     txt=el("textarea",{value:v.texto,autocapitalize:"sentences",spellcheck:false,placeholder:"Aquecimento 1,5km Leve\n6 x 1 min Intervalado, 2 min Trote\nDesaquecimento 1km Leve"}),pv=el("div");
   // km/h nos nomes: segue o tipo de corrida (marcado na interna) até a pessoa mexer no checkbox
   let kmhTocado=v.kmh!=null;const kmh=el("input",{type:"checkbox",checked:v.kmh??(v.local==="interna")});
-  const up=()=>pv.replaceChildren(previa(txt.value,kmh.checked)),ins=(s,linha)=>{const i=txt.selectionStart,antes=txt.value.slice(0,i),sep=linha?(antes&&!antes.endsWith("\n")?"\n":""):(antes&&!/\s$/.test(antes)?" ":"");txt.setRangeText(sep+s,i,txt.selectionEnd,"end");txt.focus();up()};
-  txt.oninput=up;kmh.onchange=()=>{kmhTocado=true;up()};loc.onchange=()=>{if(!kmhTocado)kmh.checked=loc.value==="interna";up()};up();
+  const up=()=>pv.replaceChildren(previa(txt.value,kmh.checked)),ins=(s,linha)=>{const i=txt.selectionStart,antes=txt.value.slice(0,i),sep=linha?(antes&&!antes.endsWith("\n")?"\n":""):(antes&&!/\s$/.test(antes)?" ":"");txt.setRangeText(sep+s,i,txt.selectionEnd,"end");txt.focus();ed.desenhar();up()};
+  const ed=editorColorido(txt,p.tags);txt.oninput=up;kmh.onchange=()=>{kmhTocado=true;up()};loc.onchange=()=>{if(!kmhTocado)kmh.checked=loc.value==="interna";up()};up();
   const t1=n=>n.split("/")[0].trim(),tg=i=>p.tags[i]?t1(p.tags[i].nome):"";const lv=p.tags.some(g=>norm(t1(g.nome))==="leve")?"Leve":tg(0);
   const valor=()=>({nome:nome.value.trim(),data:data.value,texto:txt.value,rotulo:rot.value,local:loc.value,...(kmhTocado?{kmh:kmh.checked}:{})});
   const f=el("form",{onsubmit:e=>{e.preventDefault();if(novo)p.treinos.push({id:novoId(),...valor()});else Object.assign(t,valor());salvar();d.close();render();aviso("Treino salvo")}},
     topoJanela(novo?"Novo treino":"Editar treino",d),el("label",{},"Nome no relógio",nome),
     el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:10px"},el("label",{},"Data",data),el("label",{},"Rótulo",rot)),el("label",{},"Corrida",loc),el("label",{className:"linha",style:"font-weight:400;flex-wrap:nowrap"},kmh,el("span",{},"Adicionar km/h aos nomes dos intervalos")),
-    el("label",{style:"margin:0"},"Treino",txt),
+    el("label",{style:"margin:0"},"Treino",ed.caixa),
     el("div",{className:"chips"},[["Aquecimento",`Aquecimento 1,5km ${lv}`],["Corrida",`Corrida 5km ${lv}`],["Repetição","6 x 1 min Forte, 2 min Trote"],["Desaquecimento",`Desaquecimento 1km ${lv}`]].map(([n,s])=>el("button",{type:"button",onclick:()=>ins(s,true)},"+ "+n)),p.tags.map(g=>el("button",{type:"button",onclick:()=>ins(t1(g.nome))},t1(g.nome)))),
     pv,el("div",{className:"linha"},el("button",{className:"b p"},"Salvar"),el("button",{type:"button",className:"b",onclick:()=>{const x=valor();if(!x.nome){nome.reportValidity();return}const a=analisar(x.texto);if(a.erro){txt.focus();return}exportar([x])}},"Exportar"),el("button",{type:"button",className:"b",onclick:()=>d.close()},"Cancelar"),
       !novo&&el("button",{type:"button",className:"b",onclick:()=>{p.treinos.push({id:novoId(),...valor(),nome:valor().nome+" (cópia)"});salvar();d.close();render()}},"Duplicar"),

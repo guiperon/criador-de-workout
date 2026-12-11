@@ -1,0 +1,48 @@
+// Cores no texto do treino: comentários e etiquetas.
+//
+// Um textarea não aceita cores. A técnica (a mesma de editores de código no navegador):
+// uma camada com o texto colorido fica exatamente atrás do textarea, que tem o texto
+// transparente. Cursor, seleção, teclado e corretor continuam sendo os do textarea.
+// Para as duas camadas não desalinharem, as cores não mudam a largura das letras
+// (nada de negrito ou itálico), e o textarea cresce com o texto em vez de rolar.
+import{el}from"./util.js";
+
+// minúsculas e sem acento, letra a letra, para as posições continuarem iguais às do texto
+const MARCAS=/[̀-ͯ]/g;
+const simples=s=>[...s].map(c=>{const x=c.normalize("NFD").replace(MARCAS,"").toLowerCase();return x.length===1?x:c}).join("");
+const letra=c=>!!c&&/[\p{L}\p{N}]/u.test(c);
+
+// Divide o texto em trechos [tipo, texto]: "comentario", "etiqueta" ou "" (o resto).
+// tags = as etiquetas do perfil; cada nome separado por / vale como etiqueta.
+function marcar(texto,tags){
+  const nomes=[...new Set(tags.flatMap(g=>g.nome.split("/").map(n=>simples(n.trim().replace(/\s+/g," ")))).filter(Boolean))]
+    .sort((a,b)=>b.length-a.length); // os mais longos primeiro: "ritmo de 10 km" antes de "km"
+  const out=[],add=(tipo,s)=>{if(!s)return;const u=out[out.length-1];if(u&&u[0]===tipo)u[1]+=s;else out.push([tipo,s])};
+  texto.split("\n").forEach((linha,i)=>{
+    if(i)add("","\n");
+    const h=linha.indexOf("#"),cod=h<0?linha:linha.slice(0,h),low=simples(cod);
+    let pos=0;
+    while(pos<cod.length){
+      let achou=null;
+      if(!letra(cod[pos-1])&&letra(cod[pos]))
+        for(const n of nomes)if(low.startsWith(n,pos)&&!letra(cod[pos+n.length])){achou=n;break}
+      if(achou){add("etiqueta",cod.slice(pos,pos+achou.length));pos+=achou.length}
+      else{add("",cod[pos]);pos++}}
+    if(h>=0)add("comentario",linha.slice(h))});
+  return out}
+
+// Envolve o textarea com a camada colorida. Devolve o elemento para pôr na página
+// e uma função que redesenha (chame quando o texto mudar por código).
+function editorColorido(txt,tags){
+  const camada=el("div",{className:"realce","aria-hidden":"true"}),caixa=el("div",{className:"editor-cores"},camada,txt);
+  const desenhar=()=>{
+    camada.replaceChildren(...marcar(txt.value,tags).map(([t,s])=>t?el("span",{className:t},s):document.createTextNode(s)),"\n");
+    txt.style.height="auto";txt.style.height=txt.scrollHeight+txt.offsetHeight-txt.clientHeight+"px"}; // cresce com o texto (scrollHeight não conta a borda)
+  txt.addEventListener("input",desenhar);
+  txt.addEventListener("scroll",()=>{camada.scrollTop=txt.scrollTop});
+  // a largura muda (girar o celular, abrir a janela): o texto quebra em outro lugar
+  let larg=0;if(typeof ResizeObserver==="function")new ResizeObserver(()=>{const w=caixa.clientWidth;if(w!==larg&&txt.isConnected){larg=w;desenhar()}}).observe(caixa);
+  desenhar();
+  return{caixa,desenhar}}
+
+export{marcar,editorColorido};
