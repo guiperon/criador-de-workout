@@ -49,7 +49,7 @@ textarea{font-size:18px;line-height:1.45;min-height:130px;resize:vertical}
 .editor-cores textarea::selection{color:transparent;background:rgba(217,165,33,.35)}
 .realce{position:absolute;inset:0;margin:0;padding:10px;border:1px solid transparent;font:inherit;font-size:18px;line-height:1.45;color:var(--tinta);white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;pointer-events:none}
 .realce .comentario{color:var(--suave)}
-.realce .pace{color:var(--erro)}
+.realce .alvo{color:var(--erro)}
 .realce .etiqueta{color:var(--etq);background:var(--etqfundo);border-radius:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
 .chips button{border:1px solid var(--linha);background:var(--papel);border-radius:6px;padding:7px 10px;min-height:40px}

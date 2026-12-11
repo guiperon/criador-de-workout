@@ -35,10 +35,15 @@ test("etiqueta dentro de comentário fica como comentário", () => {
 
 test("pace em destaque: @ com mm:ss, faixa, /km e %", () => {
   const t = "Aquecimento 1,5km @ 6:30/km\n5 x 1km @ 5:00-5:15/km, 2 min Trote\nCorrida 2km @5:30\nCorrida 3km @ 90%\nCorrida 1km @ 95-100%\nCorrida 2km 4:50/km";
-  assert.deepEqual(so(t, "pace"), ["@ 6:30/km", "@ 5:00-5:15/km", "@5:30", "@ 90%", "@ 95-100%", "4:50/km"]);
+  assert.deepEqual(so(t, "alvo"), ["@ 6:30/km", "@ 5:00-5:15/km", "@5:30", "@ 90%", "@ 95-100%", "4:50/km"]);
 });
 
-test("frequência cardíaca, durações e comentários não são pace", () => {
-  const t = "Corrida 30 min @ Z2\n4 x 3 min @ 150-165bpm, 2 min Trote\nCorrida 1:30:00 Leve\nCorrida 1:30 Leve # @ 5:00/km";
-  assert.deepEqual(so(t, "pace"), []);
+test("alvos de frequência cardíaca também: zona e faixa de bpm", () => {
+  const t = "Corrida 30 min @ Z2\n3 x 5 min @ zona 4, 2 min Trote\n4 x 3 min @ 150-165bpm, 2 min Trote\nCorrida 10 min @120 - 140 BPM";
+  assert.deepEqual(so(t, "alvo"), ["@ Z2", "@ zona 4", "@ 150-165bpm", "@120 - 140 BPM"]);
+});
+
+test("durações, palavras parecidas e comentários não são alvo", () => {
+  const t = "Corrida 1:30:00 Leve\nCorrida 1:30 Leve # @ 5:00/km @ Z2\nCorrida 5km @ Z9\nCorrida 5km @ Zonas";
+  assert.deepEqual(so(t, "alvo"), []);
 });
