@@ -14,7 +14,7 @@ const letra=c=>!!c&&/[\p{L}\p{N}]/u.test(c);
 
 // Alvos escritos no texto. Pace: "@ 5:50", "@ 5:40-6:00/km", "@ 90%", "@ 95-100%" e qualquer
 // "5:30/km" solto. Frequência cardíaca: "@ Z2", "@ zona 4", "@ 120-150bpm".
-// Frequência cardíaca (@ Z2, @ 120-150bpm) e durações (1:30) não entram.
+// Durações (1:30) não entram aqui.
 const ALVO=[/@\s*\d{1,2}:\d\d(?:\s*[-–—]\s*\d{1,2}:\d\d)?(?:\s*\/\s*km)?(?![\p{L}\d])/uyi,
   /@\s*\d+(?:[.,]\d+)?\s*%?(?:\s*[-–—]\s*\d+(?:[.,]\d+)?)?\s*%/uy,
   /\d{1,2}:\d\d(?:\s*[-–—]\s*\d{1,2}:\d\d)?\s*\/\s*km(?![\p{L}\d])/uyi,
@@ -23,7 +23,17 @@ const ALVO=[/@\s*\d{1,2}:\d\d(?:\s*[-–—]\s*\d{1,2}:\d\d)?(?:\s*\/\s*km)?(?![
 const alvo=(s,pos)=>{if(/[\p{L}\p{N}:]/u.test(s[pos-1]||""))return null;
   for(const r of ALVO){r.lastIndex=pos;const m=r.exec(s);if(m)return m[0]}return null};
 
-// Divide o texto em trechos [tipo, texto]: "comentario", "etiqueta", "alvo" ou "" (o resto).
+// Durações, em distância ou tempo, como o leitor do treino aceita (lerDur em leitura.js):
+// 5km, 1,5km, 400m, 3 min, 90 seg, 2h, 8', 1 min 30 seg, 1:30, 1:30:00 e livre.
+const DURACAO=[/(?:livre|open)(?![\p{L}\d])/uyi,
+  /\d+\s*(?:min|')\s*\d+\s*(?:seg|sec|s|")?(?![\p{L}\d])/uyi,
+  /\d+(?:[.,]\d+)?\s*(?:km|minutos?|min|segundos?|seg|sec|s|metros?|m|h|'|")(?![\p{L}\d])/uyi,
+  /\d+:\d\d(?::\d\d)?(?![\d:])(?!\s*[-–—\/])/uy];
+// antes de uma duração pode vir espaço, pontuação ou o x de "6x400m", mas não letra, número ou vírgula decimal
+const duracao=(s,pos)=>{const a=s[pos-1]||"";if(/[\p{N}:.,]/u.test(a)||(/\p{L}/u.test(a)&&!/[x×]/i.test(a)))return null;
+  for(const r of DURACAO){r.lastIndex=pos;const m=r.exec(s);if(m)return m[0]}return null};
+
+// Divide o texto em trechos [tipo, texto]: "comentario", "etiqueta", "alvo", "duracao" ou "" (o resto).
 // tags = as etiquetas do perfil; cada nome separado por / vale como etiqueta.
 function marcar(texto,tags){
   const nomes=[...new Set(tags.flatMap(g=>g.nome.split("/").map(n=>simples(n.trim().replace(/\s+/g," ")))).filter(Boolean))]
@@ -38,8 +48,9 @@ function marcar(texto,tags){
       let achou=null;
       if(!letra(cod[pos-1])&&letra(cod[pos]))
         for(const n of nomes)if(low.startsWith(n,pos)&&!letra(cod[pos+n.length])){achou=n;break}
-      if(achou){add("etiqueta",cod.slice(pos,pos+achou.length));pos+=achou.length}
-      else{add("",cod[pos]);pos++}}
+      if(achou){add("etiqueta",cod.slice(pos,pos+achou.length));pos+=achou.length;continue}
+      const du=duracao(cod,pos);if(du){add("duracao",du);pos+=du.length;continue}
+      add("",cod[pos]);pos++}
     if(h>=0)add("comentario",linha.slice(h))});
   return out}
 

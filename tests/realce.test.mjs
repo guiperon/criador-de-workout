@@ -47,3 +47,15 @@ test("durações, palavras parecidas e comentários não são alvo", () => {
   const t = "Corrida 1:30:00 Leve\nCorrida 1:30 Leve # @ 5:00/km @ Z2\nCorrida 5km @ Z9\nCorrida 5km @ Zonas";
   assert.deepEqual(so(t, "alvo"), []);
 });
+
+test("durações em distância e tempo", () => {
+  const t = "Aquecimento 1,5km Leve\n6 x 400m Rápido, 200m Trote\n6x1km Forte, 90 seg Trote\nCorrida 3 min Leve\nCorrida 1:30 Leve\nCorrida 1:30:00 Leve\n4 x 1 min 30 seg Forte, 8' Trote\nCorrida 2h Leve\nlivre";
+  assert.deepEqual(so(t, "duracao"), ["1,5km", "400m", "200m", "1km", "90 seg", "3 min", "1:30", "1:30:00", "1 min 30 seg", "8'", "2h", "livre"]);
+});
+
+test("número de repetições, alvos, etiquetas e comentários não são duração", () => {
+  const t = "6 x 1 min Forte # 3 min\nCorrida 5km @ 5:30/km\nCorrida 3km ritmo de 10 km\nCorrida 2km Levemente";
+  assert.deepEqual(so(t, "duracao"), ["1 min", "5km", "3km", "2km"]);
+  assert.deepEqual(so(t, "alvo"), ["@ 5:30/km"]);
+  assert.deepEqual(so(t, "etiqueta"), ["Forte", "ritmo de 10 km"]);
+});
