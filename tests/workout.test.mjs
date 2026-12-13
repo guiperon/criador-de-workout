@@ -9,10 +9,11 @@ import { dec, um, msg, txt } from "./protobuf.mjs";
 import { lerTreino } from "../js/leitura.js";
 import { codificar } from "../js/workout.js";
 import { perfilNovo, migrar } from "../js/dados.js";
+import { ETIQUETAS_ANTIGAS } from "./etiquetas.mjs";
 
 const UUID = "abcdef01-2345-4678-89ab-cdef01234567";
 function perfil(extra = {}) {
-  const p = Object.assign(perfilNovo("Teste"), extra);
+  const p = Object.assign(perfilNovo("Teste"), { tags: ETIQUETAS_ANTIGAS() }, extra);
   migrar({ perfis: [p] });
   return p;
 }
@@ -164,8 +165,30 @@ test("os treinos de exemplo são lidos sem erro com as etiquetas padrão", async
   assert.ok(lista.length >= 5);
   for (const e of lista) {
     assert.ok(e.texto.includes("#"), `${e.nome} tem comentários`);
-    assert.doesNotThrow(() => codificar(e.nome, lerTreino(e.texto, perfil()), e.local === "interna"), e.nome);
+    assert.doesNotThrow(() => codificar(e.nome, lerTreino(e.texto, novo()), e.local === "interna"), e.nome);
   }
+});
+
+// Perfil novo, com os marcadores progressivos padrão
+function novo() { const p = perfilNovo("Novo"); migrar({ perfis: [p] }); return p; }
+
+test("perfil novo traz P1 a P7, Teste e Trote com as faixas de um 5 km em 30:00", () => {
+  const p = novo();
+  assert.deepEqual(p.tags.map(g => g.nome), ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "Teste", "Trote / float"]);
+  const faixa = c => { const r = lerTreino(`Corrida 1km ${c}`, p).blocos[0].passos[0].alvo; return [r.a, r.b] };
+  const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const esperado = { P1: "7:20–8:00", P2: "6:45–6:55", P3: "6:15–6:25", P4: "6:10–6:20", P5: "5:55–6:05", P6: "5:40–6:00", P7: "5:25–5:45" };
+  for (const [c, f] of Object.entries(esperado)) assert.equal(faixa(c).map(mmss).join("–"), f, c);
+  assert.equal(lerTreino("Corrida 5km Teste", p).blocos[0].passos[0].alvo, null);
+  assert.equal(p.tags.find(g => g.nome.startsWith("Trote")).rec, true);
+  assert.deepEqual(p.tags.slice(0, 7).map(g => g.fc), ["Z2", "Z3", "Z4", "Z4", "Z5", "Z5", "Z5"]);
+});
+
+test("o plano de 10 km é lido sem erro com as etiquetas padrão", async () => {
+  const { plano10 } = await import("../js/plano.js");
+  const lista = plano10();
+  assert.equal(lista.length, 60);
+  for (const t of lista) assert.doesNotThrow(() => codificar(t.nome, lerTreino(t.texto, novo())), t.nome);
 });
 
 test("comentário pode conter ; e | sem virar passo", () => {

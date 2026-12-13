@@ -3,8 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { marcar } from "../js/realce.js";
 import { perfilNovo } from "../js/dados.js";
+import { ETIQUETAS_ANTIGAS } from "./etiquetas.mjs";
 
-const tags = perfilNovo("T").tags; // Leve / easy, Moderado, Limiar, R10 / ritmo de 10 km, Forte, Intervalado, Rápido, Trote / float
+const tags = ETIQUETAS_ANTIGAS(); // Leve / easy, Moderado, Limiar, R10 / ritmo de 10 km, Forte, Intervalado, Rápido, Trote / float
 const so = (texto, tipo) => marcar(texto, tags).filter(([t]) => t === tipo).map(([, s]) => s);
 
 test("o texto volta inteiro, na mesma ordem", () => {
@@ -58,4 +59,11 @@ test("número de repetições, alvos, etiquetas e comentários não são duraç�
   assert.deepEqual(so(t, "duracao"), ["1 min", "5km", "3km", "2km"]);
   assert.deepEqual(so(t, "alvo"), ["@ 5:30/km"]);
   assert.deepEqual(so(t, "etiqueta"), ["Forte", "ritmo de 10 km"]);
+});
+
+test("marcadores progressivos do perfil novo: P1 a P7 e Teste são etiquetas, não durações", () => {
+  const novas = perfilNovo("T").tags;
+  const t = "Aquecimento 2km P1\n6 x 1 min P6, 2 min Trote\nCorrida 5km Teste";
+  assert.deepEqual(marcar(t, novas).filter(([k]) => k === "etiqueta").map(([, s]) => s), ["P1", "P6", "Trote", "Teste"]);
+  assert.deepEqual(marcar(t, novas).filter(([k]) => k === "duracao").map(([, s]) => s), ["2km", "1 min", "2 min", "5km"]);
 });

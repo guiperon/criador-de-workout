@@ -3,14 +3,15 @@ import{norm,novoId,aviso}from"./util.js";
 /* ---------- dados ---------- */
 const CHAVE="passada.v1";
 const perfilNovo=nome=>({id:novoId(),nome,cinco:"30:00",margem:10,
-  tags:[["Leve / easy","122-133%"],["Moderado","114%"],["Limiar","105,5%"],["R10 / ritmo de 10 km","104,3%"],["Forte","100%"],["Intervalado","97%"],["Rápido","93%"],["Trote / float","",true]].map(([nome,alvo,rec])=>({nome,alvo,rec:!!rec})),
+  // marcadores progressivos: P1 (leve e longão) até P7 (rápido), em % do pace de 5 km; Teste fica sem alvo
+  tags:[["P1","122-133%"],["P2","112,5-115,3%"],["P3","104,2-106,9%"],["P4","102,8-105,6%"],["P5","98,6-101,4%"],["P6","94,4-100%"],["P7","90,3-95,8%"],["Teste",""],["Trote / float","",true]].map(([nome,alvo,rec])=>({nome,alvo,rec:!!rec})),
   rotulos:[["Leve","#49a37e"],["Qualidade","#e0712c"],["Longão","#1f6390"],["Reteste","#8a5cb8"],["Prova","#c8324a"]].map(([nome,cor])=>({id:novoId(),nome,cor})),
   treinos:[]});
 const dbNovo=()=>{const p=perfilNovo("Meu perfil");return{perfis:[p],atual:p.id}};
 let db;try{db=JSON.parse(localStorage.getItem(CHAVE))}catch(e){}
 if(!valido(db))db=dbNovo();
 function valido(d){return!!d&&Array.isArray(d.perfis)&&d.perfis.length>0&&d.perfis.every(p=>p&&typeof p.id==="string"&&typeof p.nome==="string"&&["tags","rotulos","treinos"].every(k=>Array.isArray(p[k]))&&p.treinos.every(t=>t&&typeof t.texto==="string"&&typeof t.nome==="string"))}
-const FC={leve:"Z2",moderado:"Z3",limiar:"Z4",r10:"Z4",forte:"Z5",intervalado:"Z5",rapido:"Z5"};
+const FC={p1:"Z2",p2:"Z3",p3:"Z4",p4:"Z4",p5:"Z5",p6:"Z5",p7:"Z5",leve:"Z2",moderado:"Z3",limiar:"Z4",r10:"Z4",forte:"Z5",intervalado:"Z5",rapido:"Z5"};
 function migrar(d){for(const p of d.perfis)for(const g of p.tags){if(g.tipo)continue;g.alvo=g.alvo||"";
   if(/^(z|zona)\s*[1-5]$|bpm$/.test(norm(g.alvo))){g.tipo="freq";g.fc=g.alvo;g.alvo=""}else{g.tipo="ritmo";g.fc=FC[norm(g.nome.split("/")[0])]||""}}return d}
 migrar(db);
