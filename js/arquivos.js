@@ -42,12 +42,14 @@ const COL={data:/^(data|date)$/,nome:/^(nome|titulo|name)$/,texto:/^(treino|text
 function tabela(rows,p,aq){let hi=-1,c={};
   for(let i=0;i<Math.min(15,rows.length)&&hi<0;i++){const x={};rows[i].forEach((v,j)=>{for(const k in COL)if(x[k]==null&&COL[k].test(norm(v)))x[k]=j});if(x.texto!=null){hi=i;c=x}}
   if(hi<0)return null;
+  // etiqueta leve do perfil: P1 nos perfis novos, Leve nos antigos; senão a primeira que não é de recuperação
+  const um=g=>g.nome.split("/")[0].trim(),leve=um(p.tags.find(g=>norm(um(g))==="p1")||p.tags.find(g=>norm(um(g))==="leve")||p.tags.find(g=>!g.rec)||{nome:"Leve"});
   return rows.slice(hi+1).map(r=>{const g=k=>c[k]==null?"":String(r[c[k]]??"").trim();let texto=g("texto");if(!texto)return null;
     const base=texto,km=parseFloat(g("km").replace(",",".")),n=norm(texto);
-    if(km>0&&!/\d/.test(n)){const longo=/^longao/.test(n),t=longo?"":n;if(longo||acharTag(t,p))texto=`Corrida ${nbr(km)}km ${longo?"Leve":base}`}
-    if(aq&&/^\s*([2-9]|\d{2,})\s*[x×]/i.test(texto)&&!/aquec|warm|cool/i.test(texto))texto=`Aquecimento 1,5km Leve\n${texto}\nDesaquecimento 1km Leve`;
+    if(km>0&&!/\d/.test(n)){const longo=/^longao/.test(n),t=longo?"":n;if(longo||acharTag(t,p))texto=`Corrida ${nbr(km)}km ${longo?leve:base}`}
+    if(aq&&/^\s*([2-9]|\d{2,})\s*[x×]/i.test(texto)&&!/aquec|warm|cool/i.test(texto))texto=`Aquecimento 1,5km ${leve}\n${texto}\nDesaquecimento 1km ${leve}`;
     texto=texto.split(/\s*[;|\n]\s*/).join("\n");
-    let rot=g("rotulo");if(!rot)rot=/^longao/.test(n)?"Longão":/^prova/.test(n)?"Prova":/^reteste/.test(n)?"Reteste":/[x×]\s*\d/.test(n)?"Qualidade":/^leve/.test(n)?"Leve":"";
+    let rot=g("rotulo");if(!rot)rot=/^longao/.test(n)?"Longão":/^prova/.test(n)?"Prova":/^reteste/.test(n)?"Reteste":/[x×]\s*\d/.test(n)?"Qualidade":/^(leve|p1)\b/.test(n)?"Leve":"";
     return{nome:(g("nome")||(base.includes("\n")?base.split("\n")[0]:base)).slice(0,60),data:lerData(g("data")),texto,rot,local:/intern|esteira|indoor/.test(norm(g("local")))?"interna":"externa"}}).filter(Boolean)}
 function incluir(lista){const p=P();for(const t of lista){let r=t.rot&&p.rotulos.find(x=>norm(x.nome)===norm(t.rot));
     if(t.rot&&!r){r={id:novoId(),nome:t.rot,cor:"#5b7a92"};p.rotulos.push(r)}
