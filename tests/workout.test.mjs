@@ -195,3 +195,22 @@ test("comentário pode conter ; e | sem virar passo", () => {
   const r = lerTreino("# aquecer; depois | tiros\nCorrida 5km Leve # fim; ok | sim", perfil());
   assert.equal(r.blocos.length, 1);
 });
+
+test("Usar marcadores P1 a P7: perfil antigo vira P1–P7 sem quebrar treinos escritos", async () => {
+  const { paraProgressivos } = await import("../js/dados.js");
+  const p = perfil({ tags: [...ETIQUETAS_ANTIGAS(), { nome: "Prova", alvo: "5:40/km", rec: false }] });
+  p.tags[1].tipo = "freq"; p.tags[1].fc = "Z3"; p.tags[1].alvo = "";
+  const antes = JSON.stringify(p.tags);
+  assert.ok(paraProgressivos(p, false).length > 0);
+  assert.equal(JSON.stringify(p.tags), antes, "sem aplicar não muda nada");
+  const m = paraProgressivos(p);
+  assert.ok(m.includes("Leve → P1") && m.includes("Rápido → P7") && m.includes("nova etiqueta Teste"));
+  assert.deepEqual(p.tags.map(g => g.nome), ["P1 / Leve / easy", "P2 / Moderado", "P3 / Limiar", "P4 / R10 / ritmo de 10 km", "P5 / Forte", "P6 / Intervalado", "P7 / Rápido", "Teste", "Trote / float", "Prova"]);
+  assert.equal(p.tags[0].alvo, "122-133%");
+  assert.equal(p.tags[1].tipo, "freq"); assert.equal(p.tags[1].fc, "Z3");
+  // treinos antigos e novos funcionam
+  for (const t of ["Corrida 5km Leve", "6 x 1 min Intervalado, 2 min Trote", "Corrida 5km P1", "Corrida 5km Teste", "Corrida 3km ritmo de 10 km"])
+    assert.doesNotThrow(() => lerTreino(t, p), t);
+  assert.deepEqual(paraProgressivos(p), [], "rodar de novo não muda nada");
+  const n = perfilNovo("N"); assert.deepEqual(paraProgressivos(n), [], "perfil novo já está pronto");
+});

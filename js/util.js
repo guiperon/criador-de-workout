@@ -16,7 +16,7 @@ const dataBr=d=>{if(!d)return"";const x=new Date(d+"T12:00");return x.toLocaleDa
 
 // confirmação na própria página: alguns visualizadores bloqueiam o confirm() do navegador
 function confirmar(texto){return new Promise(ok=>{const d=$("conf");let r=false;
-  d.replaceChildren(el("div",{className:"corpo"},el("p",{},texto),el("div",{className:"linha"},el("button",{className:"b p",onclick:()=>{r=true;d.close()}},texto.startsWith("Excluir")?"Excluir":"Substituir"),el("button",{className:"b",onclick:()=>d.close()},"Cancelar"))));
+  d.replaceChildren(el("div",{className:"corpo"},el("p",{style:"white-space:pre-line"},texto),el("div",{className:"linha"},el("button",{className:"b p",onclick:()=>{r=true;d.close()}},texto.startsWith("Excluir")?"Excluir":"Substituir"),el("button",{className:"b",onclick:()=>d.close()},"Cancelar"))));
   d.onclose=()=>ok(r);d.showModal()})}
 
 export{$,norm,novoId,rel,nbr,el,aviso,dataBr,confirmar};

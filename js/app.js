@@ -1,5 +1,5 @@
 import{$,norm,novoId,rel,el,aviso,dataBr,confirmar}from"./util.js";
-import{db,setDb,perfilNovo,valido,migrar,salvar,P,seg,margemSeg}from"./dados.js";
+import{db,setDb,perfilNovo,paraProgressivos,valido,migrar,salvar,P,seg,margemSeg}from"./dados.js";
 import{alvoTag,alvoTxt,analisar,lerTreino}from"./leitura.js";
 import{codificar}from"./workout.js";
 import{zipar,lerXlsx,lerCsv,tabela,incluir}from"./arquivos.js";
@@ -92,7 +92,9 @@ function telaEtiquetas(p){
       return el("div",{className:"item"},el("div",{style:"display:grid;grid-template-columns:1fr auto;gap:8px"},el("input",{value:g.nome,"aria-label":"Nome da etiqueta",oninput:e=>{g.nome=e.target.value;salvar()}}),el("button",{className:"b x","aria-label":"Excluir "+g.nome,onclick:async()=>{if(await confirmar(`Excluir a etiqueta ${g.nome}?`)){p.tags.splice(i,1);salvar();render()}}},"✕")),
         el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:start"},el("select",{className:"c","aria-label":"Controle de "+g.nome,onchange:e=>{g.tipo=e.target.value;salvar();render()}},el("option",{value:"ritmo",selected:g.tipo!=="freq"},"Ritmo"),el("option",{value:"freq",selected:g.tipo==="freq"},"Frequência")),campo),
         el("div",{className:"linha",style:"justify-content:space-between;margin-top:6px"},r,el("label",{className:"linha",style:"margin:0;font-weight:400"},el("input",{type:"checkbox",checked:!!g.rec,onchange:e=>{g.rec=e.target.checked;salvar()}}),"Recuperação")))}),
-    el("p",{style:"margin-top:10px"},el("button",{className:"b",onclick:()=>{p.tags.push({nome:"Nova etiqueta",tipo:"ritmo",alvo:"",fc:"",rec:false});salvar();render()}},"Adicionar etiqueta"))),
+    el("p",{className:"linha",style:"margin-top:10px"},el("button",{className:"b",onclick:()=>{p.tags.push({nome:"Nova etiqueta",tipo:"ritmo",alvo:"",fc:"",rec:false});salvar();render()}},"Adicionar etiqueta"),
+      paraProgressivos(p,false).length>0&&el("button",{className:"b",onclick:async()=>{const m=paraProgressivos(p,false);
+        if(await confirmar(`Trocar as etiquetas pelos marcadores P1 a P7?\n\n${m.join("\n")}\n\nO nome antigo continua valendo nos treinos já escritos. As etiquetas de ritmo passam a usar a % do marcador (calculada com o seu tempo nos 5 km).`)){paraProgressivos(p);salvar();render();aviso("Etiquetas atualizadas para P1 a P7")}}},"Usar marcadores P1 a P7"))),
   el("section",{className:"sec"},el("h2",{},"Rótulos"),el("p",{className:"nota"},"Servem para separar e filtrar os treinos por cor. Não vão para o relógio."),
     p.rotulos.map((r,i)=>el("div",{className:"item linha",style:"flex-wrap:nowrap"},el("input",{type:"color",value:r.cor,"aria-label":"Cor de "+r.nome,onchange:e=>{r.cor=e.target.value;salvar()}}),el("input",{value:r.nome,"aria-label":"Nome do rótulo",oninput:e=>{r.nome=e.target.value;salvar()}}),el("button",{className:"b x","aria-label":"Excluir "+r.nome,onclick:async()=>{if(await confirmar(`Excluir o rótulo ${r.nome}?`)){p.rotulos.splice(i,1);p.treinos.forEach(t=>{if(t.rotulo===r.id)t.rotulo=""});if(filtro===r.id)filtro="";salvar();render()}}},"✕"))),
     el("p",{style:"margin-top:10px"},el("button",{className:"b",onclick:()=>{p.rotulos.push({id:novoId(),nome:"Novo rótulo",cor:"#5b7a92"});salvar();render()}},"Adicionar rótulo")))]}
